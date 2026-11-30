@@ -4,6 +4,8 @@ from __future__ import annotations
 import atexit
 import json
 import os
+import shutil
+import math
 import subprocess
 import tempfile
 import threading
@@ -92,7 +94,9 @@ class UkrainianEngine:
         self.initialize()
         return self._rate
 
-    def synth(self, text, speaker=DEFAULT_SPEAKER, sample_rate=0, stress="dictionary", **kwargs):
+    def synth(self, text, speaker=DEFAULT_SPEAKER, sample_rate=0, stress="dictionary", speed=1.0, **kwargs):
+        if not math.isfinite(speed) or not 0.7 <= speed <= 1.5:
+            raise ValueError("Ukrainian speech speed must be between 0.7 and 1.5")
         if not text.strip():
             return np.zeros(0, dtype=np.float32)
         if speaker not in SPEAKERS or stress not in ("dictionary", "model"):
@@ -103,6 +107,15 @@ class UkrainianEngine:
             self.initialize()
             output = Path(tmp) / "speech.wav"
             self._request(op="synth", text=text, speaker=speaker, stress=stress, output=str(output))
+            if speed != 1.0:
+                ffmpeg = shutil.which("ffmpeg")
+                if not ffmpeg:
+                    raise RuntimeError("Install FFmpeg and add it to PATH to change speech speed")
+                adjusted = Path(tmp) / "adjusted.wav"
+                subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-y", "-i", str(output),
+                                "-af", f"atempo={speed:.6f}", "-c:a", "pcm_s16le", str(adjusted)],
+                               check=True, capture_output=True, timeout=120)
+                output = adjusted
             with wave.open(str(output), "rb") as wav:
                 rate = wav.getframerate()
                 if wav.getnchannels() != 1 or wav.getsampwidth() != 2:

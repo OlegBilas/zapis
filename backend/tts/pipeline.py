@@ -86,7 +86,11 @@ async def synthesize(
             "chapter": i,
             "chapters_total": total_ch,
         }
-        norm_text = await normalizer(ch.text) if normalizer else normalize_mod.normalize_text(ch.text)
+        if getattr(eng, 'language', None) == 'uk':
+            # Ukrainian adapter owns normalization and stress overrides.
+            norm_text = ch.text
+        else:
+            norm_text = await normalizer(ch.text) if normalizer else normalize_mod.normalize_text(ch.text)
         if accentizer is not None:
             norm_text = await asyncio.to_thread(accentizer.accentize, norm_text)
         paragraphs = chunker.chunk_chapter(norm_text, per_sentence=per_sentence)
@@ -135,6 +139,8 @@ async def synthesize(
                             # с понятной ошибкой, иначе всё уйдёт в тишину.
                             raise
                         except Exception as e:  # noqa: BLE001 — плохой фрагмент не должен рушить книгу
+                            if engine_name == "ukrainian_tts":
+                                raise
                             log.warning("Сбой синтеза фрагмента: %s", e)
                             audio = assemble.silence(pauses["sentence"], sample_rate)
                         spool.write(audio)

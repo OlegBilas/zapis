@@ -48,3 +48,6 @@ video/.work/
 video/backups/
 video/campaigns/demo.json
 .pytest_cache/
+
+.venv-ukrainian-tts/
+stress_uk.json

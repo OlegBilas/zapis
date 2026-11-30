@@ -20,8 +20,9 @@ _lock = threading.Lock()
 
 class VoiceOptions(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    engine: Literal["silero", "piper", "edge", "yandex", "sber"] = "piper"
+    engine: Literal["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"] = "piper"
     speaker: str = Field(default="ru_RU-irina-medium", min_length=1, max_length=100)
+    stress: Literal["dictionary", "model"] = "dictionary"
     normalize: bool = True
     accent: bool = False
     length_scale: float = Field(default=1.0, ge=0.5, le=2.0)
@@ -34,7 +35,7 @@ def synthesize(text: str, options: VoiceOptions, output: Path) -> dict:
         if options.speaker not in engine.list_speakers():
             raise ValueError("Выберите голос из списка этого движка.")
         engine.initialize()
-        text = normalize_text(text) if options.normalize else text.strip()
+        text = normalize_text(text) if options.normalize and options.engine != "ukrainian_tts" else text.strip()
         settings = get_settings().tts
         if options.accent and getattr(engine, "accepts_accent_marks", False):
             from ..tts.stress import get_accentizer
@@ -47,6 +48,8 @@ def synthesize(text: str, options: VoiceOptions, output: Path) -> dict:
         synthesis = {}
         if options.engine == "piper":
             synthesis["length_scale"] = options.length_scale
+        elif options.engine == "ukrainian_tts":
+            synthesis["stress"] = options.stress
         elif options.engine == "silero":
             synthesis = {"put_accent": settings.silero.put_accent, "put_yo": settings.silero.put_yo}
         takes = []

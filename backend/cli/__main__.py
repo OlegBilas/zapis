@@ -33,8 +33,9 @@ def remote_options(parser):
 
 
 def voice_options(parser):
-    parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber"])
+    parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"])
     parser.add_argument("--speaker")
+    parser.add_argument("--stress", choices=["dictionary", "model"])
     parser.add_argument("--no-normalize", action="store_true")
     parser.add_argument("--accent", action="store_true")
     parser.add_argument("--length-scale", type=float, default=1.0)
@@ -60,7 +61,7 @@ def build_parser():
     validate = commands.add_parser("validate", help="проверить сценарий и реальные файлы без TTS")
     scenario_options(validate)
     voices = commands.add_parser("voices", help="голоса движков без ключей и сетевых запросов")
-    voices.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber"])
+    voices.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"])
     preview = commands.add_parser("preview", help="короткая голосовая проба")
     text = preview.add_mutually_exclusive_group(required=True)
     text.add_argument("--text")
@@ -97,7 +98,8 @@ def selected_voice(args):
     configured = getattr(settings, engine)
     speaker = args.speaker or getattr(configured, "speaker", None) or getattr(configured, "voice", None)
     return VoiceOptions(engine=engine, speaker=speaker, normalize=not args.no_normalize,
-                        accent=args.accent, length_scale=args.length_scale)
+                        accent=args.accent, length_scale=args.length_scale,
+                        stress=args.stress or getattr(configured, "stress", "dictionary"))
 
 
 def read_scenario(args):
@@ -193,7 +195,7 @@ def run(args):
         from ..tts.factory import get_engine
         settings = get_settings().tts
         result = {}
-        for name in ([args.engine] if args.engine else ["silero", "piper", "edge", "yandex", "sber"]):
+        for name in ([args.engine] if args.engine else ["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"]):
             result[name] = {"speakers": get_engine(name).list_speakers(), "online": name in {"edge", "yandex", "sber"}}
         return {"engines": result, "configured_engine": settings.engine}
     if action in {"validate", "storyboard", "render"}:

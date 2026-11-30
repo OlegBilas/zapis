@@ -16,6 +16,12 @@ def load_dictionary(path: Path) -> dict[str, str]:
     data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, dict):
         raise ValueError("Ukrainian stress dictionary must be a JSON object")
+    return validate_dictionary(data)
+
+
+def validate_dictionary(data):
+    if not isinstance(data, dict):
+        raise ValueError('Dictionary must be a JSON object')
     result = {}
     for key, value in data.items():
         if not isinstance(value, str):
@@ -45,3 +51,14 @@ def apply_dictionary(text: str, dictionary: dict[str, str]) -> str:
             return value[0].upper() + value[1:]
         return value
     return _WORD.sub(replace, unicodedata.normalize("NFC", text))
+
+
+def save_dictionary(path: Path, data: dict) -> dict:
+    import tempfile
+    validated = validate_dictionary(data)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / "dictionary.json"
+        staged.write_text(json.dumps(validated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        staged.replace(path)
+    return validated

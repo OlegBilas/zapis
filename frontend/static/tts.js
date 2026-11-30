@@ -87,6 +87,7 @@
 
         let saved;
         if (engine === 'piper') saved = tts.piper && tts.piper.speaker;
+        else if (engine === 'ukrainian_tts') saved = tts.ukrainian_tts && tts.ukrainian_tts.speaker;
         else if (engine === 'yandex') saved = tts.yandex && tts.yandex.voice;
         else if (engine === 'sber') saved = tts.sber && tts.sber.voice;
         else if (engine === 'edge') saved = tts.edge && tts.edge.voice;
@@ -104,6 +105,9 @@
         const rateField = $('#tts-rate-field');
         if (rateField) rateField.style.display = info.fixed_rate ? 'none' : '';
 
+        $('#tts-uk-stress-field').hidden = engine !== 'ukrainian_tts';
+        $('#tts-uk-stress').value = tts.ukrainian_tts?.stress || 'dictionary';
+        $('#tts-use-llm').disabled = engine === 'ukrainian_tts';
         const speedField = $('#tts-speed-field');
         if (speedField) speedField.hidden = engine !== 'piper';
 
@@ -246,6 +250,7 @@
             use_llm: $('#tts-use-llm').checked,
             pause_each_sentence: $('#tts-pause-each').checked,
             length_scale: parseFloat($('#tts-piper-speed').value) || 1.0,
+            stress: $('#tts-uk-stress').value,
         };
         const fd = new FormData();
         fd.append('file', state.file);

@@ -797,7 +797,8 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
     elif engine == "ukrainian_tts":
         speaker = opts.get("speaker") or ts.ukrainian_tts.speaker
         sample_rate = 0
-        synth_opts = {"stress": opts.get("stress") or ts.ukrainian_tts.stress}
+        synth_opts = {"stress": opts.get("stress") or ts.ukrainian_tts.stress,
+                      "speed": float(opts.get("speed", ts.ukrainian_tts.speed))}
     elif engine in ("yandex", "sber", "edge"):
         # Секреты движок берёт сам из settings (edge-tts — без секретов); в формуле
         # их НЕ передаём. Частоту диктует провайдер — pipeline согласует (resolve).
@@ -835,7 +836,7 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
     if engine == "piper":
         persist["piper"] = {"speaker": speaker, "length_scale": synth_opts["length_scale"]}
     elif engine == "ukrainian_tts":
-        persist["ukrainian_tts"] = {"speaker": speaker, "stress": synth_opts["stress"]}
+        persist["ukrainian_tts"] = {"speaker": speaker, "stress": synth_opts["stress"], "speed": synth_opts["speed"]}
     elif engine == "yandex":
         persist["yandex"] = {"voice": speaker}
     elif engine == "sber":

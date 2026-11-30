@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import shutil
+import tempfile
 import threading
 from pathlib import Path
 
@@ -9,7 +12,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
-from ..config import get_settings
+from ..config import get_settings, _app_dir
 from ..slides.pipeline import _write_wav, fade_edges, trim_edges
 from ..tts.chunker import chunk_chapter
 from ..tts.factory import get_engine
@@ -69,3 +72,35 @@ def synthesize(text: str, options: VoiceOptions, output: Path) -> dict:
         return {"engine": options.engine, "speaker": options.speaker, "sampleRate": rate,
                 "seconds": round(len(samples) / rate, 3), "text": text,
                 "sha256": hashlib.sha256(output.read_bytes()).hexdigest()}
+
+
+def synthesize_cached(text: str, options: VoiceOptions, output: Path) -> dict:
+    """Reuse Ukrainian scene audio when text, settings and dictionary are unchanged."""
+    if options.engine != "ukrainian_tts":
+        return synthesize(text, options, output)
+    from ..tts.normalize_uk import normalize_text as normalize_uk
+    from ..tts.stress_uk import apply_dictionary, load_dictionary
+    prepared = apply_dictionary(normalize_uk(text), load_dictionary(_app_dir() / "stress_uk.json"))
+    key = hashlib.sha256(json.dumps({
+        "version": 1, "text": prepared, "voice": options.model_dump()
+    }, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    cache = _app_dir() / "cache" / "ukrainian_scene_audio" / key
+    wav, meta = cache / "audio.wav", cache / "meta.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    if wav.is_file() and meta.is_file():
+        try:
+            result = json.loads(meta.read_text(encoding="utf-8"))
+            if hashlib.sha256(wav.read_bytes()).hexdigest() == result["sha256"]:
+                shutil.copyfile(wav, output)
+                return {**result, "cached": True, "text": text}
+        except (OSError, ValueError, KeyError):
+            pass
+    result = synthesize(text, options, output)
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+        temp = Path(tmp)
+        shutil.copyfile(output, temp / "audio.wav")
+        (temp / "meta.json").write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+        (temp / "audio.wav").replace(wav)
+        (temp / "meta.json").replace(meta)
+    return {**result, "cached": False}

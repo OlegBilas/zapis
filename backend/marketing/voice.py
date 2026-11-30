@@ -26,6 +26,7 @@ class VoiceOptions(BaseModel):
     engine: Literal["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"] = "piper"
     speaker: str = Field(default="ru_RU-irina-medium", min_length=1, max_length=100)
     stress: Literal["dictionary", "model"] = "dictionary"
+    speed: float = Field(default=1.0, ge=0.7, le=1.5)
     normalize: bool = True
     accent: bool = False
     length_scale: float = Field(default=1.0, ge=0.5, le=2.0)
@@ -53,6 +54,7 @@ def synthesize(text: str, options: VoiceOptions, output: Path) -> dict:
             synthesis["length_scale"] = options.length_scale
         elif options.engine == "ukrainian_tts":
             synthesis["stress"] = options.stress
+            synthesis["speed"] = options.speed
         elif options.engine == "silero":
             synthesis = {"put_accent": settings.silero.put_accent, "put_yo": settings.silero.put_yo}
         takes = []
@@ -82,7 +84,7 @@ def synthesize_cached(text: str, options: VoiceOptions, output: Path) -> dict:
     from ..tts.stress_uk import apply_dictionary, load_dictionary
     prepared = apply_dictionary(normalize_uk(text), load_dictionary(_app_dir() / "stress_uk.json"))
     key = hashlib.sha256(json.dumps({
-        "version": 1, "text": prepared, "voice": options.model_dump()
+        "version": 2, "text": prepared, "voice": options.model_dump()
     }, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
     cache = _app_dir() / "cache" / "ukrainian_scene_audio" / key
     wav, meta = cache / "audio.wav", cache / "meta.json"

@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
-from .voice import VoiceOptions, synthesize
+from .voice import VoiceOptions, synthesize, synthesize_cached
 
 ID = re.compile(r"^[a-f0-9]{32}$")
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".webp"}
@@ -220,7 +220,7 @@ class VideoService:
                     update(f"Озвучка сцены {index} из {len(campaign['scenes'])}")
                     if not scene.get("audio"):
                         scene["audio"] = f"audio/{scene['id']}.wav"
-                        takes.append(synthesize(scene["narration"], request.voice, directory / "public" / scene["audio"]))
+                        takes.append(synthesize_cached(scene["narration"], request.voice, directory / "public" / scene["audio"]))
                     else:
                         import numpy as np
                         import soundfile as sf

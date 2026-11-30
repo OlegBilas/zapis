@@ -12,6 +12,10 @@ from __future__ import annotations
 def get_engine(name: str = "silero", device: str = "cpu"):
     """Возвращает синглтон движка по имени (silero | piper | yandex | sber)."""
     n = (name or "").lower()
+    if n == "ukrainian_tts":
+        from . import engine_ukrainian
+
+        return engine_ukrainian.get_engine(device=device)
     if n == "piper":
         from . import engine_piper
 

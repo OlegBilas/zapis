@@ -54,7 +54,7 @@
             list.append(card);
         });persist();
     }
-    function voice() {return {engine:$('#video-engine').value,speaker:$('#video-speaker').value,normalize:$('#video-normalize').checked,accent:$('#video-accent').checked,length_scale:Number($('#video-speed').value)};}
+    function voice() {return {engine:$('#video-engine').value,speaker:$('#video-speaker').value,normalize:$('#video-normalize').checked,accent:$('#video-accent').checked,length_scale:Number($('#video-speed').value),stress:$('#video-uk-stress').value};}
     function saveVoice() {try{localStorage.setItem('zapis-video-voice-v1',JSON.stringify(voice()));}catch{}}
     function showSample(result, play=false) {
         const sample=node('div',undefined,'video-sample');
@@ -72,9 +72,12 @@
         const configured=state.settings[engine]||{};
         const candidate=preferred||configured.speaker||configured.voice;
         if(speakers.includes(candidate)) select.value=candidate;
+        $('#video-uk-stress-field').hidden=engine!=='ukrainian_tts';
+        $('#video-uk-stress').value=configured.stress||'dictionary';
+        $('#video-normalize').disabled=engine==='ukrainian_tts';
         $('#video-speed-field').hidden=engine!=='piper';
         $('#video-accent').disabled=engine!=='silero';
-        $('#video-voice-hint').textContent=({silero:'При первом использовании загрузится модель Silero.',piper:'Голос загрузится один раз, затем работает без интернета. Значение больше 1 замедляет речь.',edge:'Нужен интернет. Доступность зависит от сервиса Edge.',yandex:'Используются ключ и настройки SpeechKit из раздела «Озвучка». Запросы оплачиваются по тарифу провайдера.',sber:'Используются ключи SaluteSpeech из раздела «Озвучка». Запросы оплачиваются по тарифу провайдера.'})[engine];
+        $('#video-voice-hint').textContent=({ukrainian_tts:'Українська озвучка. Спочатку запустіть PREPARE-UKRAINIAN-TTS.cmd.',silero:'При первом использовании загрузится модель Silero.',piper:'Голос загрузится один раз, затем работает без интернета. Значение больше 1 замедляет речь.',edge:'Нужен интернет. Доступность зависит от сервиса Edge.',yandex:'Используются ключ и настройки SpeechKit из раздела «Озвучка». Запросы оплачиваются по тарифу провайдера.',sber:'Используются ключи SaluteSpeech из раздела «Озвучка». Запросы оплачиваются по тарифу провайдера.'})[engine];
     }
     function busy(value) {
         state.busy=value;
@@ -142,7 +145,7 @@
             $('#video-health').textContent=status.available?'Инструменты готовы':status.help;
             let preferred;try{preferred=JSON.parse(localStorage.getItem('zapis-video-voice-v1'));}catch{}
             $('#video-engine').value=preferred?.engine||voices.engine||'piper';applyEngine(preferred?.speaker);
-            if(preferred){$('#video-normalize').checked=preferred.normalize;$('#video-accent').checked=preferred.accent;$('#video-speed').value=preferred.length_scale;$('#video-speed-label').textContent=Number(preferred.length_scale).toFixed(2);}
+            if(preferred){$('#video-uk-stress').value=preferred.stress||'dictionary';$('#video-normalize').checked=preferred.normalize;$('#video-accent').checked=preferred.accent;$('#video-speed').value=preferred.length_scale;$('#video-speed-label').textContent=Number(preferred.length_scale).toFixed(2);}
             try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved?.scenes))state.campaign=saved;}catch{}
             state.campaign=state.campaign||await api('examples/edo-short');drawCampaign();busy(false);
             const samples=await api('previews');samples.previews.slice().reverse().forEach(sample=>showSample(sample));

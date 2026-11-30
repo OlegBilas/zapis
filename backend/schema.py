@@ -206,6 +206,11 @@ class EdgeSettings(BaseModel):
     voice: str = "ru-RU-DmitryNeural"
 
 
+class UkrainianTTSSettings(BaseModel):
+    speaker: Literal["oleksa", "dmytro", "mykyta", "tetiana", "lada"] = "oleksa"
+    stress: Literal["dictionary", "model"] = "dictionary"
+
+
 class TTSPauses(BaseModel):
     sentence: int = 300
     paragraph: int = 700
@@ -233,7 +238,7 @@ class TTSExport(BaseModel):
 
 
 class TTSSettings(BaseModel):
-    engine: Literal["silero", "piper", "yandex", "sber", "edge"] = "silero"
+    engine: Literal["silero", "piper", "yandex", "sber", "edge", "ukrainian_tts"] = "silero"
     language: str = "ru"
     device: Literal["auto", "cpu", "cuda"] = "cpu"
     silero: SileroSettings = SileroSettings()
@@ -241,6 +246,7 @@ class TTSSettings(BaseModel):
     yandex: YandexSettings = YandexSettings()
     sber: SberSettings = SberSettings()
     edge: EdgeSettings = EdgeSettings()
+    ukrainian_tts: UkrainianTTSSettings = UkrainianTTSSettings()
     pauses: TTSPauses = TTSPauses()
     # Резать по предложениям → пауза pauses.sentence после каждого предложения
     # (а не после пачки). Чуть медленнее синтез, зато речь размереннее.

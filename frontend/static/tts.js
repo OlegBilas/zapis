@@ -105,6 +105,9 @@
         const rateField = $('#tts-rate-field');
         if (rateField) rateField.style.display = info.fixed_rate ? 'none' : '';
 
+        $('#tts-uk-speed-field').hidden = engine !== 'ukrainian_tts';
+        $('#tts-uk-speed').value = tts.ukrainian_tts?.speed || 1;
+        $('#tts-uk-speed').nextElementSibling.value = $('#tts-uk-speed').value;
         $('#tts-uk-stress-field').hidden = engine !== 'ukrainian_tts';
         $('#tts-uk-stress').value = tts.ukrainian_tts?.stress || 'dictionary';
         $('#tts-use-llm').disabled = engine === 'ukrainian_tts';
@@ -251,6 +254,7 @@
             pause_each_sentence: $('#tts-pause-each').checked,
             length_scale: parseFloat($('#tts-piper-speed').value) || 1.0,
             stress: $('#tts-uk-stress').value,
+            speed: Number($('#tts-uk-speed').value),
         };
         const fd = new FormData();
         fd.append('file', state.file);

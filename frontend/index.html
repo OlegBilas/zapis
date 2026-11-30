@@ -186,6 +186,7 @@
                         <select id="tts-engine">
                             <option value="silero">Silero — быстро</option>
                             <option value="piper">Piper — качество</option>
+                            <option value="ukrainian_tts">Ukrainian TTS — українська (офлайн)</option>
                             <option value="yandex">Яндекс SpeechKit — облако</option>
                             <option value="sber">Сбер SaluteSpeech — облако</option>
                             <option value="edge">Microsoft Edge — нейронный (бесплатно)</option>
@@ -241,6 +242,7 @@
                     </label>
                 </div>
 
+                <label class="field" id="tts-uk-stress-field" hidden>Наголоси<select id="tts-uk-stress"><option value="dictionary">Словникові</option><option value="model">Модельні</option></select></label>
                 <label class="field" id="tts-speed-field" hidden>
                     <span>Темп речи (Piper): <small id="tts-speed-val">1.0</small> <small>— меньше = быстрее</small></span>
                     <input type="range" id="tts-piper-speed" min="0.7" max="1.4" step="0.05" value="1.0">
@@ -318,12 +320,13 @@
             <aside class="video-controls">
                 <section class="video-card">
                     <h2>2. Сначала послушайте голос</h2>
-                    <label class="field">Движок Zapis<select id="video-engine"><option value="silero">Silero · офлайн</option><option value="piper">Piper · офлайн</option><option value="edge">Edge · онлайн</option><option value="yandex">Яндекс SpeechKit</option><option value="sber">Сбер SaluteSpeech</option></select></label>
+                    <label class="field">Движок Zapis<select id="video-engine"><option value="silero">Silero · офлайн</option><option value="piper">Piper · офлайн</option><option value="ukrainian_tts">Ukrainian TTS · українська</option><option value="edge">Edge · онлайн</option><option value="yandex">Яндекс SpeechKit</option><option value="sber">Сбер SaluteSpeech</option></select></label>
                     <label class="field">Голос<select id="video-speaker"></select></label>
                     <p class="hint" id="video-voice-hint"></p>
                     <label class="field">Текст пробы<textarea id="video-preview-text" rows="3" maxlength="420">Типовой обмен не даёт нужных фильтров? Проверьте документы в предпросмотре и перенесите только нужные данные.</textarea></label>
                     <label class="field field--check"><input type="checkbox" id="video-normalize" checked><span>Разворачивать числа и сокращения</span></label>
                     <label class="field field--check"><input type="checkbox" id="video-accent"><span>Ударения ruaccent для Silero</span></label>
+                    <label class="field" id="video-uk-stress-field" hidden>Наголоси<select id="video-uk-stress"><option value="dictionary">Словникові</option><option value="model">Модельні</option></select></label>
                     <label class="field" id="video-speed-field" hidden>Длительность речи Piper: <span id="video-speed-label">1.00</span><input type="range" id="video-speed" min="0.7" max="1.4" step="0.05" value="1"></label>
                     <button id="video-preview" class="btn btn--ghost btn--block">Прослушать пробу</button>
                     <div id="video-voice-samples"></div>
@@ -494,6 +497,7 @@
                             <select id="settings-tts-engine">
                                 <option value="silero">Silero — быстро</option>
                                 <option value="piper">Piper — качество</option>
+                            <option value="ukrainian_tts">Ukrainian TTS — українська (офлайн)</option>
                             </select>
                         </label>
                         <label class="field">

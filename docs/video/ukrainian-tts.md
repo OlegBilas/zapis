@@ -17,3 +17,7 @@ Use a combining acute accent (U+0301) after the stressed vowel.
 Explicit accents in narration take precedence over dictionary entries.
 The dictionary is read on synthesis. Keep the source text separately if subtitles must not show accents.
 The model and installation require real Windows smoke testing before release.
+
+## Tempo and dictionary editor
+
+Install FFmpeg on PATH for speeds other than 1.0. Use --speed 0.7 through 1.5 for preview or render. The UI offers a speed slider and a dictionary dialog with vowel selection, search, editing, deletion, audio preview and JSON import/export. Import merges entries. Changes are saved immediately. The editor handles individual word forms, not phrase-level dictionary entries.

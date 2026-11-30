@@ -1,0 +1,7 @@
+# Separate Python 3.10 environment only.
+numpy==1.26.4
+scipy==1.11.4
+torch==2.5.1
+torchaudio==2.5.1
+soundfile==0.12.1
+ukrainian-tts @ git+https://github.com/robinhad/ukrainian-tts.git@ffbd0673bab13c3a8c5040e494653d1e549e141f

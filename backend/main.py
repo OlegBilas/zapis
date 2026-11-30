@@ -747,6 +747,26 @@ def _cloud_engine_info(name: str) -> dict:
     }
 
 
+@app.get("/api/tts/ukrainian/dictionary")
+def ukrainian_dictionary_get():
+    from .config import _app_dir
+    from .tts.stress_uk import load_dictionary
+    try:
+        return {"dictionary": load_dictionary(_app_dir() / "stress_uk.json")}
+    except (ValueError, OSError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+
+@app.post("/api/tts/ukrainian/dictionary")
+def ukrainian_dictionary_save(dictionary: dict):
+    from .config import _app_dir
+    from .tts.stress_uk import save_dictionary
+    try:
+        return {"dictionary": save_dictionary(_app_dir() / "stress_uk.json", dictionary)}
+    except (ValueError, OSError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+
 @app.get("/api/tts/voices")
 async def tts_voices():
     ts = get_settings().tts

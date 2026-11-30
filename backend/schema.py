@@ -209,6 +209,7 @@ class EdgeSettings(BaseModel):
 class UkrainianTTSSettings(BaseModel):
     speaker: Literal["oleksa", "dmytro", "mykyta", "tetiana", "lada"] = "oleksa"
     stress: Literal["dictionary", "model"] = "dictionary"
+    speed: float = Field(default=1.0, ge=0.7, le=1.5)
 
 
 class TTSPauses(BaseModel):

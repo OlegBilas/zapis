@@ -36,6 +36,7 @@ def voice_options(parser):
     parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"])
     parser.add_argument("--speaker")
     parser.add_argument("--stress", choices=["dictionary", "model"])
+    parser.add_argument("--speed", type=float, help="Ukrainian TTS tempo: 0.7–1.5")
     parser.add_argument("--no-normalize", action="store_true")
     parser.add_argument("--accent", action="store_true")
     parser.add_argument("--length-scale", type=float, default=1.0)
@@ -99,7 +100,8 @@ def selected_voice(args):
     speaker = args.speaker or getattr(configured, "speaker", None) or getattr(configured, "voice", None)
     return VoiceOptions(engine=engine, speaker=speaker, normalize=not args.no_normalize,
                         accent=args.accent, length_scale=args.length_scale,
-                        stress=args.stress or getattr(configured, "stress", "dictionary"))
+                        stress=args.stress or getattr(configured, "stress", "dictionary"),
+                        speed=args.speed if args.speed is not None else getattr(configured, "speed", 1.0))
 
 
 def read_scenario(args):

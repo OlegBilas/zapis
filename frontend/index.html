@@ -242,6 +242,7 @@
                     </label>
                 </div>
 
+                <label class="field" id="tts-uk-speed-field" hidden>Швидкість <input id="tts-uk-speed" type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>
                 <label class="field" id="tts-uk-stress-field" hidden>Наголоси<select id="tts-uk-stress"><option value="dictionary">Словникові</option><option value="model">Модельні</option></select></label>
                 <label class="field" id="tts-speed-field" hidden>
                     <span>Темп речи (Piper): <small id="tts-speed-val">1.0</small> <small>— меньше = быстрее</small></span>
@@ -326,6 +327,7 @@
                     <label class="field">Текст пробы<textarea id="video-preview-text" rows="3" maxlength="420">Типовой обмен не даёт нужных фильтров? Проверьте документы в предпросмотре и перенесите только нужные данные.</textarea></label>
                     <label class="field field--check"><input type="checkbox" id="video-normalize" checked><span>Разворачивать числа и сокращения</span></label>
                     <label class="field field--check"><input type="checkbox" id="video-accent"><span>Ударения ruaccent для Silero</span></label>
+                    <label class="field" id="video-uk-speed-field" hidden>Швидкість <input id="video-uk-speed" type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>
                     <label class="field" id="video-uk-stress-field" hidden>Наголоси<select id="video-uk-stress"><option value="dictionary">Словникові</option><option value="model">Модельні</option></select></label>
                     <label class="field" id="video-speed-field" hidden>Длительность речи Piper: <span id="video-speed-label">1.00</span><input type="range" id="video-speed" min="0.7" max="1.4" step="0.05" value="1"></label>
                     <button id="video-preview" class="btn btn--ghost btn--block">Прослушать пробу</button>
@@ -661,6 +663,7 @@
     <script src="/static/stream.js"></script>
     <script src="/static/settings.js"></script>
     <script src="/static/app.js"></script>
+    <script src="/static/ukrainian-dictionary.js"></script>
     <script src="/static/tts.js"></script>
     <script src="/static/video.js"></script>
 </body>

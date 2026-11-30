@@ -38,6 +38,7 @@ from .tts import normalize_cache as tts_norm_cache
 from .tts import pipeline as tts_pipeline
 from .tts.engine import SPEAKERS_V4_RU
 from .tts.engine_piper import PIPER_RU_VOICES
+from .tts.engine_ukrainian import SPEAKERS as UKRAINIAN_SPEAKERS
 from .tts.factory import get_engine as get_tts_engine
 from .tts.normalize import normalize_text as tts_normalize_text
 from .tts.reader import decode_book
@@ -755,6 +756,7 @@ async def tts_voices():
             # fixed_rate=True → частоту диктует движок, UI прячет выбор.
             "silero": {"speakers": SPEAKERS_V4_RU, "fixed_rate": False},
             "piper": {"speakers": PIPER_RU_VOICES, "fixed_rate": True},
+            "ukrainian_tts": {"speakers": list(UKRAINIAN_SPEAKERS), "fixed_rate": True},
             "yandex": _cloud_engine_info("yandex"),
             "sber": _cloud_engine_info("sber"),
             "edge": _cloud_engine_info("edge"),
@@ -785,13 +787,17 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
     title = (opts.get("title") or "").strip() or Path(file.filename or "Книга").stem or "Книга"
     author = (opts.get("author") or "").strip()
     engine = (opts.get("engine") or ts.engine or "silero").lower()
-    if engine not in ("silero", "piper", "yandex", "sber", "edge"):
+    if engine not in ("silero", "piper", "yandex", "sber", "edge", "ukrainian_tts"):
         engine = "silero"
     if engine == "piper":
         speaker = opts.get("speaker") or ts.piper.speaker
         # Частоту для Piper выбирает сам голос — pipeline согласует её (resolve).
         sample_rate = int(opts.get("sample_rate") or ts.silero.sample_rate)
         synth_opts = {"length_scale": float(opts.get("length_scale") or ts.piper.length_scale)}
+    elif engine == "ukrainian_tts":
+        speaker = opts.get("speaker") or ts.ukrainian_tts.speaker
+        sample_rate = 0
+        synth_opts = {"stress": opts.get("stress") or ts.ukrainian_tts.stress}
     elif engine in ("yandex", "sber", "edge"):
         # Секреты движок берёт сам из settings (edge-tts — без секретов); в формуле
         # их НЕ передаём. Частоту диктует провайдер — pipeline согласует (resolve).
@@ -828,6 +834,8 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
     }
     if engine == "piper":
         persist["piper"] = {"speaker": speaker, "length_scale": synth_opts["length_scale"]}
+    elif engine == "ukrainian_tts":
+        persist["ukrainian_tts"] = {"speaker": speaker, "stress": synth_opts["stress"]}
     elif engine == "yandex":
         persist["yandex"] = {"voice": speaker}
     elif engine == "sber":
@@ -898,7 +906,7 @@ async def tts_test(body: TTSTestBody):
     """Синтез короткой фразы — проверка настроек/ключей движка. Не бросает 5xx,
     чтобы UI мог прочитать JSON с ошибкой."""
     name = (body.engine or "").lower()
-    if name not in ("silero", "piper", "yandex", "sber", "edge"):
+    if name not in ("silero", "piper", "yandex", "sber", "edge", "ukrainian_tts"):
         return JSONResponse({"ok": False, "error": "Неизвестный движок"}, status_code=400)
     try:
         eng = get_tts_engine(name)
@@ -910,12 +918,14 @@ async def tts_test(body: TTSTestBody):
             speaker = body.speaker or ts.sber.voice
         elif name == "edge":
             speaker = body.speaker or ts.edge.voice
+        elif name == "ukrainian_tts":
+            speaker = body.speaker or ts.ukrainian_tts.speaker
         elif name == "piper":
             speaker = body.speaker or ts.piper.speaker
         else:
             speaker = body.speaker or ts.silero.speaker
         sample_rate = eng.resolve_sample_rate(speaker, 0)
-        audio = await asyncio.to_thread(eng.synth, "Проверка связи.", speaker, sample_rate)
+        audio = await asyncio.to_thread(eng.synth, "Перевірка зв’язку." if name == "ukrainian_tts" else "Проверка связи.", speaker, sample_rate)
         return {"ok": bool(len(audio)), "samples": int(len(audio))}
     except Exception as e:  # noqa: BLE001
         return JSONResponse({"ok": False, "error": format_llm_user_error(e)}, status_code=200)

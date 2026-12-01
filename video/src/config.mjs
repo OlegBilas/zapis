@@ -52,6 +52,7 @@ export function validateCampaign(campaign) {
     if (scene.type === 'screenshot') {
       requireText(scene.image, `${scene.id}.image`);
       requireText(scene.imageCaption, `${scene.id}.imageCaption`, 160);
+      if (scene.imageMaxHeight !== undefined && (!Number.isInteger(scene.imageMaxHeight) || scene.imageMaxHeight < 260 || scene.imageMaxHeight > 450)) throw new Error(`${scene.id}.imageMaxHeight: допустимо целое число от 260 до 450`);
     }
     if (scene.type === 'compare') {
       if (!Array.isArray(scene.cards) || scene.cards.length !== 2) throw new Error(`${scene.id}: нужны две cards`);

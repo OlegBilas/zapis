@@ -51,3 +51,8 @@ video/campaigns/demo.json
 
 .venv-ukrainian-tts/
 stress_uk.json
+settings.json
+settings.tmp
+.env
+.env.*
+*.dpapi

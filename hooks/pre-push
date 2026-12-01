@@ -1,0 +1,6 @@
+#!/bin/sh
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [ -x .venv/Scripts/python.exe ]; then
+  exec .venv/Scripts/python.exe tools/check_secrets.py --push
+fi
+exec python tools/check_secrets.py --push

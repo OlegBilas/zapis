@@ -93,7 +93,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ('frontend', 'frontend'),
-        ('settings.json', '.'),
+        ('settings.example.json', '.'),
     ],
     hiddenimports=[
         'gigaam', 'gigaam.decoding', 'gigaam.model', 'gigaam.utils',
@@ -177,7 +177,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ('frontend', 'frontend'),
-        ('settings.json', '.'),
+        ('settings.example.json', '.'),
     ],
     hiddenimports=[
         'gigaam', 'gigaam.decoding', 'gigaam.model', 'gigaam.utils',
@@ -237,7 +237,7 @@ echo "Running PyInstaller..."
 # Кладём дефолтный settings.json только при первом билде — не затираем
 # пользовательский, если он уже есть рядом с бинарником.
 if [ ! -f dist/settings.json ]; then
-    cp settings.json dist/ 2>/dev/null || true
+    cp settings.example.json dist/settings.json 2>/dev/null || true
 fi
 
 if [ "$OS_NAME" = "Darwin" ]; then

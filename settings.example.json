@@ -1,0 +1,121 @@
+{
+  "app": {
+    "title": "Записная книжка",
+    "port": 8001,
+    "theme": "dark"
+  },
+  "asr": {
+    "engine": "gigaam",
+    "language": "ru",
+    "device": "auto",
+    "gigaam": {
+      "version": "v3",
+      "device": null
+    },
+    "whisper": {
+      "model": "small",
+      "cpu_threads": 0,
+      "device": null
+    },
+    "diarization": {
+      "enabled": false,
+      "num_speakers": 0,
+      "threshold": 0.5,
+      "embedding_model": "wespeaker_en_voxceleb_resnet34_LM.onnx",
+      "num_threads": 0,
+      "window_shift_ratio": 0.3
+    }
+  },
+  "llm": {
+    "api_key": "",
+    "base_url": "",
+    "api_provider": "openai",
+    "profiles": [],
+    "temperature": 0.3,
+    "max_tokens": 4096
+  },
+  "prompts": {
+    "youtube_description": {
+      "system": "",
+      "user_template": ""
+    },
+    "youtube_timecodes": {
+      "system": "",
+      "user_template": ""
+    },
+    "telegram_post": {
+      "system": "",
+      "user_template": ""
+    },
+    "article": {
+      "system": "",
+      "user_template": ""
+    },
+    "custom_system": "",
+    "tts_normalize": {
+      "system": "",
+      "user_template": ""
+    }
+  },
+  "tts": {
+    "engine": "silero",
+    "language": "ru",
+    "device": "cpu",
+    "silero": {
+      "version": "v4_ru",
+      "speaker": "baya",
+      "sample_rate": 48000,
+      "put_accent": true,
+      "put_yo": true
+    },
+    "piper": {
+      "speaker": "ru_RU-ruslan-medium",
+      "length_scale": 1.0
+    },
+    "yandex": {
+      "api_key": "",
+      "folder_id": "",
+      "voice": "alena",
+      "emotion": "neutral"
+    },
+    "sber": {
+      "client_id": "",
+      "client_secret": "",
+      "voice": "Nazar"
+    },
+    "edge": {
+      "voice": "ru-RU-DmitryNeural"
+    },
+    "speechma": {
+      "api_key": "",
+      "voice": "Ostap"
+    },
+    "ukrainian_tts": {
+      "speaker": "oleksa",
+      "stress": "dictionary",
+      "speed": 1.0
+    },
+    "pauses": {
+      "sentence": 300,
+      "paragraph": 700,
+      "chapter": 1500,
+      "uk_comma": 180,
+      "uk_clause": 250,
+      "uk_sentence": 400
+    },
+    "pause_each_sentence": false,
+    "normalize": {
+      "use_llm": false
+    },
+    "accent": {
+      "enabled": true,
+      "model_size": "tiny"
+    },
+    "export": {
+      "format": "mp3",
+      "split_chapters": true,
+      "bitrate": 128000
+    },
+    "chapter_pattern": ""
+  }
+}

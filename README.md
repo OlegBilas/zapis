@@ -88,6 +88,12 @@ python -m backend.cli video render --example edo-short --engine piper --speaker 
 
 ## Архитектура
 
+### Локальні API-ключі
+
+У Windows API-ключі та секрети провайдерів зберігаються поза репозиторієм у `%LOCALAPPDATA%\Zapis\credentials.dpapi`, зашифровані Windows DPAPI для поточного користувача. У `settings.json` та відповідях API містяться лише посилання `local-secret:…`. Під час першого запуску старі відкриті ключі переносяться автоматично. Справжній ключ використовується сервером лише для автентифікації запитів до налаштованого провайдера.
+
+`settings.json` — локальний файл, виключений із Git. Для розповсюдження використовується `settings.example.json` без ключів. Локальні Git-перевірки в `hooks/pre-commit` та `hooks/pre-push` блокують відкриті ключі OpenAI; вони вмикаються командою `git config core.hooksPath hooks`. Не додавайте сховище облікових даних до архівів, Git або публічних збірок. На іншому комп’ютері ключі потрібно ввести знову.
+
 ```
 Zapis/
 ├── main.py                      # Desktop entry point (pywebview)

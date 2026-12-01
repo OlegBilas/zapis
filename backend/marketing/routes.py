@@ -4,7 +4,7 @@ import asyncio
 from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from ..config import _app_dir
@@ -112,10 +112,16 @@ def job(identifier: str):
 def artifact(identifier: str, relative: str):
     try:
         path = service.public_file(identifier, relative)
-        response = FileResponse(path)
+        if path.name == "review.html":
+            html = path.read_text(encoding="utf-8")
+            if '/static/guide-language.js' not in html:
+                html = html.replace('</html>', '<script src="/static/guide-language.js" defer></script></html>')
+            response = HTMLResponse(html, headers={"Cache-Control": "no-store"})
+        else:
+            response = FileResponse(path)
         # Uploaded files cannot become scripts in the application's origin.
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; media-src 'self'; script-src 'none'; frame-ancestors 'self'"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; media-src 'self'; script-src " + ("'self'" if path.name == "review.html" else "'none'") + "; frame-ancestors 'self'"
         return response
     except (ValueError, FileNotFoundError) as error:
         raise HTTPException(404, str(error)) from error

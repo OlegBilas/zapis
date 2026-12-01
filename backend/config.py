@@ -1,7 +1,7 @@
 """Управление settings.json: чтение, валидация, кэш по mtime, сохранение.
 
-Адаптировано из C:/Projects/localChat/backend/config.py — оставлено только то,
-что нужно Zapis (без шифрования секретов и без remote-settings)."""
+Credentials are encrypted with Windows DPAPI outside the checkout. Settings
+and API replies carry opaque references, never the credential values."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .schema import Settings
+from .local_secrets import protect, resolve
 
 log = logging.getLogger("zapis.config")
 
@@ -62,10 +63,17 @@ def load_settings(force: bool = False) -> Settings:
         if not force and _settings is not None and disk_mtime == _mtime:
             return _settings
         data, file_mtime = _load_raw_dict(path)
+        safe_data = protect(data)
+        if safe_data != data:
+            temporary = path.with_suffix('.tmp')
+            temporary.write_text(json.dumps(safe_data, ensure_ascii=False, indent=2), encoding='utf-8')
+            temporary.replace(path)
+            file_mtime = path.stat().st_mtime
+        data = resolve(safe_data)
         try:
             _settings = Settings.model_validate(data)
         except Exception:
-            log.warning("Ошибка валидации settings.json — использую дефолты.", exc_info=True)
+            log.warning("Ошибка валидации settings.json — использую дефолты.")
             _settings = Settings()
         _mtime = file_mtime
     return _settings
@@ -76,9 +84,11 @@ def save_settings(settings: Settings) -> None:
     path = _settings_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     with _lock:
-        data = settings.model_dump(mode="json")
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-        _settings = settings
+        data = protect(settings.model_dump(mode="json"))
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(path)
+        _settings = Settings.model_validate(resolve(data))
         try:
             _mtime = path.stat().st_mtime
         except OSError:
@@ -89,7 +99,7 @@ def update_settings(patch: dict[str, Any]) -> Settings:
     """Частичное обновление: deep-merge с текущими настройками + сохранение."""
     current = load_settings().model_dump(mode="json")
     merged = _deep_merge(current, patch)
-    new_settings = Settings.model_validate(merged)
+    new_settings = Settings.model_validate(resolve(merged))
     save_settings(new_settings)
     return new_settings
 
@@ -108,3 +118,7 @@ def _deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]
 
 def get_settings() -> Settings:
     return load_settings()
+
+
+def public_settings(settings: Settings | None = None) -> dict:
+    return protect((settings or get_settings()).model_dump(mode="json"))

@@ -127,7 +127,7 @@ $specLines = @(
     '    binaries=_accent_bins + _ct2_bins,'
     '    datas=['
     "        ('frontend', 'frontend'),"
-    "        ('settings.json', '.'),"
+    "        ('settings.example.json', '.'),"
     '    ] + _accent_datas,'
     '    hiddenimports=['
     '        # GigaAM stack'
@@ -270,7 +270,7 @@ if ($proc.ExitCode -ne 0) {
 # Кладём дефолтный settings.json только при первом билде — не затираем
 # пользовательский, если он уже есть.
 if (-not (Test-Path "dist\settings.json")) {
-    Copy-Item "settings.json" -Destination "dist" -ErrorAction SilentlyContinue
+    Copy-Item "settings.example.json" -Destination "dist/settings.json" -ErrorAction SilentlyContinue
 }
 
 Write-Host "`nBuild complete!" -ForegroundColor Green

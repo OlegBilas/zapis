@@ -22,7 +22,8 @@ from . import formats
 from . import transcripts as transcript_store
 from . import tts_runs
 from .asr import factory as asr_factory
-from .config import get_settings, save_settings, update_settings
+from .config import get_settings, save_settings, update_settings, public_settings
+from .local_secrets import protect
 from .llm import (
     PRESET_KEYS,
     build_messages_for_custom,
@@ -444,7 +445,7 @@ async def llm_generate(req: GenerateRequest):
 async def llm_get_profiles():
     s = get_settings()
     return {
-        "profiles": [p.model_dump() for p in s.llm.profiles],
+        "profiles": public_settings(s)["llm"]["profiles"],
         "temperature": s.llm.temperature,
         "max_tokens": s.llm.max_tokens,
     }
@@ -464,7 +465,7 @@ async def llm_put_profiles(body: ProfilesPayload):
     if body.max_tokens is not None:
         patch["llm"]["max_tokens"] = body.max_tokens
     new_settings = update_settings(patch)
-    return {"ok": True, "profiles": [p.model_dump() for p in new_settings.llm.profiles]}
+    return {"ok": True, "profiles": public_settings(new_settings)["llm"]["profiles"]}
 
 
 # ---------- Prompts ----------
@@ -494,7 +495,7 @@ async def prompts_put(body: PromptsPayload):
 
 @app.get("/api/settings")
 async def settings_get():
-    return get_settings().model_dump()
+    return public_settings()
 
 
 @app.put("/api/settings")
@@ -503,8 +504,7 @@ async def settings_put(request: Request):
     if not isinstance(body, dict):
         return JSONResponse({"error": "Ожидается объект"}, status_code=400)
     try:
-        new_settings = Settings.model_validate(body)
-        save_settings(new_settings)
+        new_settings = update_settings(body)
         if not new_settings.asr.diarization.enabled:
             # Выключили диаризацию — освобождаем её ONNX-сессии, а не ждём
             # перезапуска приложения.
@@ -520,9 +520,9 @@ async def settings_put(request: Request):
         global _pending_device_settings
         if _apply_asr_device(new_settings) is None:
             _pending_device_settings = new_settings
-        return {"ok": True, "settings": new_settings.model_dump()}
+        return {"ok": True, "settings": public_settings(new_settings)}
     except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=400)
+        return JSONResponse({"error": "Не вдалося зберегти налаштування. Перевірте поля та локальне сховище ключів."}, status_code=400)
 
 
 # Обратная совместимость со старым клиентом, который посылал POST /api/settings.
@@ -826,7 +826,7 @@ async def tts_voices():
             "speechma": _cloud_engine_info("speechma"),
         },
         "speakers": SPEAKERS_V4_RU,  # совместимость со старым фронтендом
-        "tts": ts.model_dump(),
+        "tts": protect(ts.model_dump()),
     }
 
 

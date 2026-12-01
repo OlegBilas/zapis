@@ -1,6 +1,6 @@
 """Управление settings.json: чтение, валидация, кэш по mtime, сохранение.
 
-Credentials are encrypted with Windows DPAPI outside the checkout. Settings
+Credentials are kept in the ignored project-local .env file. Settings
 and API replies carry opaque references, never the credential values."""
 
 from __future__ import annotations
@@ -13,12 +13,12 @@ from pathlib import Path
 from typing import Any
 
 from .schema import Settings
-from .local_secrets import protect, resolve
+from .local_secrets import protect, resolve, store_path
 
 log = logging.getLogger("zapis.config")
 
 _settings: Settings | None = None
-_mtime: float = 0.0
+_mtime = None
 _lock = threading.Lock()
 
 
@@ -30,6 +30,16 @@ def _app_dir() -> Path:
 
 def _settings_path() -> Path:
     return _app_dir() / "settings.json"
+
+
+def _settings_stamp():
+    def stamp(path):
+        try:
+            stat = path.stat()
+            return stat.st_mtime_ns, stat.st_size
+        except FileNotFoundError:
+            return None
+    return stamp(_settings_path()), stamp(store_path())
 
 
 def _load_raw_dict(path: Path) -> tuple[dict[str, Any], float]:
@@ -51,10 +61,7 @@ def _load_raw_dict(path: Path) -> tuple[dict[str, Any], float]:
 def load_settings(force: bool = False) -> Settings:
     global _settings, _mtime
     path = _settings_path()
-    try:
-        disk_mtime = path.stat().st_mtime
-    except OSError:
-        disk_mtime = -1.0
+    disk_mtime = _settings_stamp()
 
     if not force and _settings is not None and disk_mtime == _mtime:
         return _settings
@@ -75,7 +82,7 @@ def load_settings(force: bool = False) -> Settings:
         except Exception:
             log.warning("Ошибка валидации settings.json — использую дефолты.")
             _settings = Settings()
-        _mtime = file_mtime
+        _mtime = _settings_stamp()
     return _settings
 
 
@@ -89,10 +96,7 @@ def save_settings(settings: Settings) -> None:
         temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         temporary.replace(path)
         _settings = Settings.model_validate(resolve(data))
-        try:
-            _mtime = path.stat().st_mtime
-        except OSError:
-            _mtime = -1.0
+        _mtime = _settings_stamp()
 
 
 def update_settings(patch: dict[str, Any]) -> Settings:

@@ -1,10 +1,9 @@
-"""Per-user credentials outside the checkout, encrypted with Windows DPAPI."""
+"""Project-local credentials in the ignored .env file; API replies use references."""
 from __future__ import annotations
 
-import ctypes
 import json
-import os
 import threading
+import re
 import uuid
 from pathlib import Path
 
@@ -14,44 +13,48 @@ _lock = threading.RLock()
 
 
 def store_path() -> Path:
-    base = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "Zapis"
-    return base / "credentials.dpapi"
-
-
-def _crypt(data: bytes, decrypt: bool = False) -> bytes:
-    if os.name != "nt":
-        raise RuntimeError("Local credential encryption requires Windows DPAPI.")
-    from ctypes import wintypes
-
-    class Blob(ctypes.Structure):
-        _fields_ = [("size", wintypes.DWORD), ("data", ctypes.POINTER(ctypes.c_ubyte))]
-
-    buffer = (ctypes.c_ubyte * len(data)).from_buffer_copy(data)
-    source = Blob(len(data), buffer)
-    output = Blob()
-    dll = ctypes.WinDLL("crypt32", use_last_error=True)
-    fn = dll.CryptUnprotectData if decrypt else dll.CryptProtectData
-    fn.argtypes = [ctypes.POINTER(Blob), ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(Blob)]
-    fn.restype = wintypes.BOOL
-    if not fn(ctypes.byref(source), None, None, None, None, 1, ctypes.byref(output)):
-        raise RuntimeError("Windows could not unlock the local credential store.")
-    try:
-        return ctypes.string_at(output.data, output.size)
-    finally:
-        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-        kernel.LocalFree.argtypes = [ctypes.c_void_p]
-        kernel.LocalFree(ctypes.cast(output.data, ctypes.c_void_p))
+    from .config import _app_dir
+    return _app_dir() / ".env"
 
 
 def _read() -> dict:
     path = store_path()
     if not path.exists():
         return {}
-    return json.loads(_crypt(path.read_bytes(), decrypt=True).decode("utf-8"))
+    secrets = {}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        match = re.match(r"^\s*(?:export\s+)?ZAPIS_SECRET_([A-Fa-f0-9]{32})\s*=\s*(.*?)\s*$", line)
+        if not match:
+            continue
+        identifier, value = match.groups()
+        if value.startswith('"'):
+            try:
+                value = json.loads(value)
+            except ValueError:
+                raise ValueError("Invalid quoted credential in local .env; check its format.") from None
+        elif value.startswith("'") and value.endswith("'"):
+            value = value[1:-1]
+        else:
+            value = re.split(r"\s+#", value, maxsplit=1)[0]
+        if not isinstance(value, str):
+            raise ValueError("Local .env credential must be a string.")
+        secrets[identifier.lower()] = value
+    return secrets
+
+
+def _write(secrets: dict) -> None:
+    path = store_path()
+    existing = path.read_text(encoding="utf-8-sig") if path.exists() else "# Local Zapis credentials. Never commit this file.\n"
+    # Preserve unrelated environment variables and comments.
+    lines = [line for line in existing.splitlines() if not re.match(r"^\s*(?:export\s+)?ZAPIS_SECRET_[A-Fa-f0-9]{32}\s*=", line)]
+    lines += ["ZAPIS_SECRET_" + ref.upper() + "=" + json.dumps(value, ensure_ascii=False) for ref, value in secrets.items()]
+    temporary = path.with_name(".env.tmp")
+    temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    temporary.replace(path)
 
 
 def protect(data):
-    """Replace secrets with opaque references; persist encrypted values first."""
+    """Replace secrets with opaque references; persist values in the ignored .env first."""
     with _lock:
         secrets = _read()
         changed = False
@@ -82,12 +85,7 @@ def protect(data):
 
         result = visit(data)
         if changed:
-            path = store_path()
-            path.parent.mkdir(parents=True, exist_ok=True)
-            encrypted = _crypt(json.dumps(secrets, ensure_ascii=False).encode("utf-8"))
-            temporary = path.with_suffix(".tmp")
-            temporary.write_bytes(encrypted)
-            temporary.replace(path)
+            _write(secrets)
         return result
 
 

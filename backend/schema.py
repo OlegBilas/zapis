@@ -181,7 +181,7 @@ class PiperSettings(BaseModel):
 
 class YandexSettings(BaseModel):
     # Облако: Яндекс SpeechKit. api_key + folder_id из консоли Yandex Cloud.
-    # Secrets are stored outside the checkout in the per-user DPAPI store.
+    # Secrets are stored in the ignored project-local .env file.
     # voice — имя голоса из каталога SpeechKit; emotion — эмоциональная окраска.
     api_key: str = ""
     folder_id: str = ""
@@ -207,7 +207,7 @@ class EdgeSettings(BaseModel):
 
 
 class SpeechmaSettings(BaseModel):
-    # Speechma API is paid; the key lives in the local per-user DPAPI store.
+    # Speechma API is paid; the key lives in the ignored project-local .env file.
     api_key: str = ""
     voice: str = "Ostap"
 

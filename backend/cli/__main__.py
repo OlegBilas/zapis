@@ -33,7 +33,7 @@ def remote_options(parser):
 
 
 def voice_options(parser):
-    parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"])
+    parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "speechma", "ukrainian_tts"])
     parser.add_argument("--speaker")
     parser.add_argument("--stress", choices=["dictionary", "model"])
     parser.add_argument("--speed", type=float, help="Ukrainian TTS tempo: 0.7–1.5")
@@ -62,7 +62,7 @@ def build_parser():
     validate = commands.add_parser("validate", help="проверить сценарий и реальные файлы без TTS")
     scenario_options(validate)
     voices = commands.add_parser("voices", help="голоса движков без ключей и сетевых запросов")
-    voices.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"])
+    voices.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "speechma", "ukrainian_tts"])
     preview = commands.add_parser("preview", help="короткая голосовая проба")
     text = preview.add_mutually_exclusive_group(required=True)
     text.add_argument("--text")
@@ -197,8 +197,8 @@ def run(args):
         from ..tts.factory import get_engine
         settings = get_settings().tts
         result = {}
-        for name in ([args.engine] if args.engine else ["silero", "piper", "edge", "yandex", "sber", "ukrainian_tts"]):
-            result[name] = {"speakers": get_engine(name).list_speakers(), "online": name in {"edge", "yandex", "sber"}}
+        for name in ([args.engine] if args.engine else ["silero", "piper", "edge", "yandex", "sber", "speechma", "ukrainian_tts"]):
+            result[name] = {"speakers": get_engine(name).list_speakers(), "online": name in {"edge", "yandex", "sber", "speechma"}}
         return {"engines": result, "configured_engine": settings.engine}
     if action in {"validate", "storyboard", "render"}:
         campaign, assets = read_scenario(args)

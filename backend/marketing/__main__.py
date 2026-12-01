@@ -20,7 +20,7 @@ def main():
     source.add_argument("--campaign", type=Path, help="JSON сценария. Файлы относительно video/public.")
     source.add_argument("--example", choices=["edo-short", "edo", "motion"], default="edo-short")
     parser.add_argument("--command", choices=["storyboard", "render"], default="storyboard")
-    parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber"], default="piper")
+    parser.add_argument("--engine", choices=["silero", "piper", "edge", "yandex", "sber", "speechma"], default="piper")
     parser.add_argument("--speaker", default="ru_RU-irina-medium")
     parser.add_argument("--preset", choices=["recording", "draft", "full"], default="recording")
     parser.add_argument("--format", choices=["landscape", "portrait", "all"], default="landscape")

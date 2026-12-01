@@ -59,7 +59,18 @@
 }
 
 /* Результат */
-.tts-result { padding: 16px; overflow-y: auto; height: 100%; }
+.tts-accent-workspace { display: flex; flex-direction: column; gap: 12px; min-width: 0; flex-shrink: 0; }
+.tts-accent-workspace h3 { margin: 0; }
+.tts-accent-workspace .field { margin: 0; }
+.tts-accent-workspace .stress-editor-toolbar { margin-bottom: 0; }
+.tts-accent-workspace .tts-accent-result-field { flex: 1; }
+#tts-accent-result { width: 100%; min-height: 55vh; line-height: 1.65; resize: vertical; }
+.tts-accent-original summary { cursor: pointer; color: var(--text-muted); margin-bottom: 8px; }
+.tts-accent-workspace > .btn { align-self: flex-start; }
+@media (max-width: 900px) {
+    #tts-accent-result { min-height: 40vh; }
+}
+.tts-result { padding: 16px; flex: 0 0 auto; overflow: visible; height: auto; min-height: 40vh; }
 .tts-done__head {
     display: flex;
     align-items: center;
@@ -99,7 +110,21 @@
     text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;
 }
 .tts-history__empty { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
-.tts-history__list { display: flex; flex-direction: column; gap: 6px; }
+.tts-history__list { display: flex; flex-direction: column; gap: 6px; max-height: 32vh; overflow-y: auto; padding-right: 6px; }
+.tts-pptx-preview {
+    display: grid; gap: 8px; margin: 12px 0; padding: 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev);
+}
+.tts-pptx-preview--error { color: var(--danger); }
+.tts-pptx-preview__hint, .tts-pptx-preview__count { margin: 0; color: var(--text-muted); font-size: 12px; }
+.tts-pptx-preview__slide { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.tts-pptx-preview__slide summary { cursor: pointer; font-weight: 600; }
+.tts-pptx-preview__slide > strong { display: block; margin-top: 8px; font-size: 12px; }
+.tts-pptx-preview__text { margin: 4px 0 8px; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea.tts-pptx-preview__text { width: 100%; min-height: 130px; padding: 8px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+.stress-editor-toolbar { margin: 6px 0 12px; }
+.stress-editor-toolbar > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tts-pptx-preview__note-toggle { display: flex; align-items: center; gap: 7px; font-size: 13px; }
 .tts-run {
     display: flex; align-items: center; gap: 8px;
     padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;

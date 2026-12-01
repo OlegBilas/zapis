@@ -20,6 +20,18 @@ def concat(parts: list[np.ndarray]) -> np.ndarray:
     return np.concatenate(real).astype(np.float32)
 
 
+def fade_edges(audio: np.ndarray, sample_rate: int, milliseconds: float = 5.0) -> np.ndarray:
+    """Avoid a sample discontinuity where synthesized speech meets a pause."""
+    count = min(int(sample_rate * milliseconds / 1000), audio.size // 2)
+    if count < 2:
+        return audio
+    result = audio.copy()
+    ramp = np.linspace(0, 1, count, dtype=np.float32)
+    result[:count] *= ramp
+    result[-count:] *= ramp[::-1]
+    return result
+
+
 def peak_normalize(audio: np.ndarray, target_peak: float = 0.95) -> np.ndarray:
     """Приводит пик к target_peak (мягкая нормализация громкости)."""
     if audio.size == 0:

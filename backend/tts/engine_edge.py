@@ -1,4 +1,4 @@
-"""Microsoft Edge neural TTS (edge-tts): бесплатные русские голоса без ключа.
+"""Microsoft Edge neural TTS (edge-tts): русские и украинские голоса без ключа.
 
 Использует публичный endpoint «Читать вслух» Microsoft Edge через пакет edge-tts —
 без API-ключа и без регистрации. Русские нейронные голоса (ru-RU-DmitryNeural,
@@ -35,8 +35,13 @@ from .errors import CloudTtsError
 
 log = logging.getLogger("zavuk.tts.engine_edge")
 
-# Русские нейронные голоса Edge. Каталог broad — можно расширить (edge-tts --list-voices).
-EDGE_VOICES = ["ru-RU-DmitryNeural", "ru-RU-SvetlanaNeural"]
+# Доступные в Edge русские и украинские нейронные голоса.
+EDGE_VOICES = [
+    "ru-RU-DmitryNeural",
+    "ru-RU-SvetlanaNeural",
+    "uk-UA-OstapNeural",
+    "uk-UA-PolinaNeural",
+]
 
 
 class EdgeEngine:

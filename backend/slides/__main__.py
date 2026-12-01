@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--out", type=Path, default=Path("video.mp4"), help="куда сохранить видео")
     p.add_argument("--work", type=Path, default=None, help="рабочий каталог (по умолчанию рядом с видео)")
 
-    p.add_argument("--engine", default="silero", help="silero | piper | edge | yandex | sber")
+    p.add_argument("--engine", default="silero", help="silero | piper | edge | yandex | sber | speechma")
     p.add_argument("--speaker", default="baya", help="голос движка")
     p.add_argument("--speed", type=float, default=1.0, help="темп речи: 0.9 — медленнее, 1.1 — быстрее")
     p.add_argument("--sample-rate", type=int, default=48000)

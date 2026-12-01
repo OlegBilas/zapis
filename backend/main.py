@@ -37,11 +37,11 @@ from .tts import export as tts_export
 from .tts import normalize_cache as tts_norm_cache
 from .tts import pipeline as tts_pipeline
 from .tts.engine import SPEAKERS_V4_RU
-from .tts.engine_piper import PIPER_RU_VOICES
+from .tts.engine_piper import PIPER_VOICES
 from .tts.engine_ukrainian import SPEAKERS as UKRAINIAN_SPEAKERS
 from .tts.factory import get_engine as get_tts_engine
 from .tts.normalize import normalize_text as tts_normalize_text
-from .tts.reader import decode_book
+from .tts.reader import decode_book, decode_pptx
 from .marketing.routes import router as video_router
 
 logging.basicConfig(
@@ -122,7 +122,17 @@ async def _startup():
 @app.get("/")
 async def index():
     with open(FRONTEND_DIR / "index.html", encoding="utf-8") as f:
-        return HTMLResponse(f.read())
+        html = f.read()
+    def version_asset(match):
+        path = match.group(1)
+        asset = FRONTEND_DIR / path.lstrip("/")
+        try:
+            stat = asset.stat()
+            return f'"/{path}?v={stat.st_mtime_ns}-{stat.st_size}"'
+        except OSError:
+            return match.group(0)
+    html = re.sub(r'"/(static/[^"?]+)"', version_asset, html)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")
@@ -694,13 +704,18 @@ def _llm_signature() -> str:
     return "\n".join(parts)
 
 
-def _build_tts_normalizer():
+def _build_tts_normalizer(language: str = "ru"):
     """Async-нормализатор через LLM с откатом на rule-based и защитой от отсебятины.
 
     Результаты модели кэшируются на диске (см. normalize_cache): повторная
     озвучка того же текста при тех же промпте/модели не дёргает LLM заново."""
     sys_prompt = (get_settings().prompts.tts_normalize.system or "").strip() or DEFAULT_TTS_NORMALIZE_SYSTEM
-    signature = f"{sys_prompt}\x00{_llm_signature()}"
+    fallback = tts_normalize_text
+    if language == "uk":
+        from .tts.normalize_uk import normalize_text as normalize_uk
+        fallback = normalize_uk
+        sys_prompt += "\nПідготуйте український текст до озвучення: розкрийте числа та скорочення українською. Не перекладайте іншою мовою, не додавайте пояснень, не змінюйте зміст і збережіть усі ручні позначки наголосу U+0301 у відповідних словах."
+    signature = f"{language}\x00{sys_prompt}\x00{_llm_signature()}"
 
     async def _normalize(text: str) -> str:
         text = (text or "").strip()
@@ -723,13 +738,24 @@ def _build_tts_normalizer():
                 # и НЕ кэшируем (чтобы при следующем запуске получить полноценный).
                 if not result or len(result) < 0.6 * len(window):
                     log.warning("LLM-нормализация подозрительно коротка — откат на rule-based.")
-                    out_windows.append(tts_normalize_text(window))
+                    out_windows.append(fallback(window))
                     continue
+                if language == "uk":
+                    from collections import Counter
+                    import unicodedata
+                    original = unicodedata.normalize("NFC", window).casefold()
+                    candidate = unicodedata.normalize("NFC", result).casefold()
+                    stressed = re.findall(r"[а-яіїєґ’ʼ'\u0301-]+", original)
+                    required = Counter(word for word in stressed if "\u0301" in word)
+                    actual = Counter(re.findall(r"[а-яіїєґ’ʼ'\u0301-]+", candidate))
+                    if (set(candidate) - set(original)) & set("ыэёъ") or any(actual[word] < count for word, count in required.items()):
+                        out_windows.append(fallback(window))
+                        continue
                 tts_norm_cache.put(window, signature, result)
                 out_windows.append(result)
             except Exception as e:  # noqa: BLE001
                 log.warning("LLM-нормализация не удалась (%s) — откат на rule-based.", e)
-                out_windows.append(tts_normalize_text(window))
+                out_windows.append(fallback(window))
         return "\n\n".join(out_windows)
 
     return _normalize
@@ -757,6 +783,23 @@ def ukrainian_dictionary_get():
         return JSONResponse({"error": str(exc)}, status_code=400)
 
 
+class UkrainianAccentRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+    stress: str = "dictionary"
+
+
+@app.post("/api/tts/ukrainian/accent")
+async def ukrainian_accent_preview(body: UkrainianAccentRequest):
+    if body.stress not in ("dictionary", "model"):
+        return JSONResponse({"error": "Invalid stress mode"}, status_code=400)
+    try:
+        engine = get_tts_engine("ukrainian_tts", device="cpu")
+        accented = await asyncio.to_thread(engine.accentize, body.text, body.stress)
+        return {"text": accented}
+    except Exception as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+
 @app.post("/api/tts/ukrainian/dictionary")
 def ukrainian_dictionary_save(dictionary: dict):
     from .config import _app_dir
@@ -775,26 +818,57 @@ async def tts_voices():
         "engines": {
             # fixed_rate=True → частоту диктует движок, UI прячет выбор.
             "silero": {"speakers": SPEAKERS_V4_RU, "fixed_rate": False},
-            "piper": {"speakers": PIPER_RU_VOICES, "fixed_rate": True},
+            "piper": {"speakers": PIPER_VOICES, "fixed_rate": True},
             "ukrainian_tts": {"speakers": list(UKRAINIAN_SPEAKERS), "fixed_rate": True},
             "yandex": _cloud_engine_info("yandex"),
             "sber": _cloud_engine_info("sber"),
             "edge": _cloud_engine_info("edge"),
+            "speechma": _cloud_engine_info("speechma"),
         },
         "speakers": SPEAKERS_V4_RU,  # совместимость со старым фронтендом
         "tts": ts.model_dump(),
     }
 
 
+@app.post("/api/tts/pptx-preview")
+async def tts_pptx_preview(file: UploadFile = File(...)):
+    filename = file.filename or ""
+    if not filename.lower().endswith(".pptx"):
+        return JSONResponse({"error": "Оберіть файл PowerPoint із розширенням .pptx."}, status_code=400)
+    data = await file.read()
+    if not data:
+        return JSONResponse({"error": "Файл порожній."}, status_code=400)
+    try:
+        slides = decode_pptx(data)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    if not any(slide["text"].strip() or slide["notes"].strip() for slide in slides):
+        return JSONResponse({"error": "У презентації немає тексту слайдів або нотаток для озвучення."}, status_code=400)
+    return {"slides": slides}
+
+
+@app.post("/api/tts/text-preview")
+async def tts_text_preview(file: UploadFile = File(...), options: str = Form("{}")):
+    if Path(file.filename or "").suffix.lower() not in (".txt", ".rtf", ".pptx"):
+        return JSONResponse({"error": "Підтримуються лише файли .txt, .rtf і .pptx."}, status_code=400)
+    try:
+        opts = json.loads(options)
+        if not isinstance(opts, dict):
+            raise ValueError("Invalid preview options")
+        text = decode_book(await file.read(), file.filename, opts.get("pptx_include_notes"), opts.get("pptx_notes"), opts.get("pptx_slide_texts"))
+        if not text.strip():
+            raise ValueError("У файлі немає тексту для озвучення.")
+        return {"text": text}
+    except (ValueError, TypeError) as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+
+
 @app.post("/api/tts/synthesize")
 async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")):
-    """Озвучивание .txt → аудиокнига. SSE-стрим прогресса по главам/фрагментам."""
+    """Озвучення TXT/RTF/PPTX через поточний TTS-рушій."""
     data = await file.read()
     if not data:
         return JSONResponse({"error": "Файл пустой"}, status_code=400)
-    text = decode_book(data, file.filename)
-    if not text.strip():
-        return JSONResponse({"error": "В файле нет текста"}, status_code=400)
 
     try:
         opts = json.loads(options) if options else {}
@@ -803,11 +877,19 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
     except Exception:  # noqa: BLE001
         opts = {}
 
+    is_pptx = bool(file.filename and file.filename.lower().endswith(".pptx")) or opts.get("pptx_prepared_text") is True
+    try:
+        text = decode_book(data, file.filename, opts.get("pptx_include_notes"), opts.get("pptx_notes"), opts.get("pptx_slide_texts"))
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    if not text.strip():
+        return JSONResponse({"error": "У файлі немає тексту для озвучення."}, status_code=400)
+
     ts = get_settings().tts
     title = (opts.get("title") or "").strip() or Path(file.filename or "Книга").stem or "Книга"
     author = (opts.get("author") or "").strip()
     engine = (opts.get("engine") or ts.engine or "silero").lower()
-    if engine not in ("silero", "piper", "yandex", "sber", "edge", "ukrainian_tts"):
+    if engine not in ("silero", "piper", "yandex", "sber", "edge", "speechma", "ukrainian_tts"):
         engine = "silero"
     if engine == "piper":
         speaker = opts.get("speaker") or ts.piper.speaker
@@ -819,13 +901,15 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
         sample_rate = 0
         synth_opts = {"stress": opts.get("stress") or ts.ukrainian_tts.stress,
                       "speed": float(opts.get("speed", ts.ukrainian_tts.speed))}
-    elif engine in ("yandex", "sber", "edge"):
+    elif engine in ("yandex", "sber", "edge", "speechma"):
         # Секреты движок берёт сам из settings (edge-tts — без секретов); в формуле
         # их НЕ передаём. Частоту диктует провайдер — pipeline согласует (resolve).
         if engine == "yandex":
             fallback_voice = ts.yandex.voice
         elif engine == "sber":
             fallback_voice = ts.sber.voice
+        elif engine == "speechma":
+            fallback_voice = ts.speechma.voice
         else:
             fallback_voice = ts.edge.voice
         speaker = opts.get("speaker") or fallback_voice
@@ -841,18 +925,20 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
     use_llm = bool(opts.get("use_llm", ts.normalize.use_llm))
     accent = bool(opts.get("accent", ts.accent.enabled))
     per_sentence = bool(opts.get("pause_each_sentence", ts.pause_each_sentence))
-    chapter_pattern = (ts.chapter_pattern or "").strip() or None
+    chapter_pattern = r"^# Слайд \d+$" if is_pptx else (ts.chapter_pattern or "").strip() or None
 
     # Запоминаем выбор со страницы «Озвучка» между сеансами (движок, голос,
     # частота, формат, разбивка, ударения, LLM). title/author — свойства книги, их
     # не сохраняем. Падение записи настроек не должно мешать синтезу.
     persist = {
         "engine": engine,
-        "export": {"format": audio_format, "split_chapters": split_chapters},
+        "export": {"format": audio_format},
         "normalize": {"use_llm": use_llm},
         "accent": {"enabled": accent},
         "pause_each_sentence": per_sentence,
     }
+    if not is_pptx:
+        persist["export"]["split_chapters"] = split_chapters
     if engine == "piper":
         persist["piper"] = {"speaker": speaker, "length_scale": synth_opts["length_scale"]}
     elif engine == "ukrainian_tts":
@@ -863,6 +949,8 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
         persist["sber"] = {"voice": speaker}
     elif engine == "edge":
         persist["edge"] = {"voice": speaker}
+    elif engine == "speechma":
+        persist["speechma"] = {"voice": speaker}
     else:
         persist["silero"] = {"speaker": speaker, "sample_rate": sample_rate}
     try:
@@ -872,7 +960,12 @@ async def tts_synthesize(file: UploadFile = File(...), options: str = Form("{}")
 
     # Уникальная папка на запуск — повтор той же книги не затирает предыдущую озвучку.
     out_dir = _audiobooks_dir() / f"{tts_export.sanitize_filename(title)}_{uuid.uuid4().hex[:8]}"
-    normalizer = _build_tts_normalizer() if use_llm else None
+    is_ukrainian_voice = (
+        engine in ("ukrainian_tts", "speechma")
+        or (engine == "piper" and speaker.startswith("uk_"))
+        or (engine == "edge" and speaker.startswith("uk-UA-"))
+    )
+    normalizer = _build_tts_normalizer("uk" if is_ukrainian_voice else "ru") if use_llm else None
 
     async def event_source():
         try:
@@ -927,7 +1020,7 @@ async def tts_test(body: TTSTestBody):
     """Синтез короткой фразы — проверка настроек/ключей движка. Не бросает 5xx,
     чтобы UI мог прочитать JSON с ошибкой."""
     name = (body.engine or "").lower()
-    if name not in ("silero", "piper", "yandex", "sber", "edge", "ukrainian_tts"):
+    if name not in ("silero", "piper", "yandex", "sber", "edge", "speechma", "ukrainian_tts"):
         return JSONResponse({"ok": False, "error": "Неизвестный движок"}, status_code=400)
     try:
         eng = get_tts_engine(name)
@@ -939,6 +1032,8 @@ async def tts_test(body: TTSTestBody):
             speaker = body.speaker or ts.sber.voice
         elif name == "edge":
             speaker = body.speaker or ts.edge.voice
+        elif name == "speechma":
+            speaker = body.speaker or ts.speechma.voice
         elif name == "ukrainian_tts":
             speaker = body.speaker or ts.ukrainian_tts.speaker
         elif name == "piper":
@@ -946,7 +1041,8 @@ async def tts_test(body: TTSTestBody):
         else:
             speaker = body.speaker or ts.silero.speaker
         sample_rate = eng.resolve_sample_rate(speaker, 0)
-        audio = await asyncio.to_thread(eng.synth, "Перевірка зв’язку." if name == "ukrainian_tts" else "Проверка связи.", speaker, sample_rate)
+        sample_text = "Перевірка голосу українською мовою." if name in ("ukrainian_tts", "speechma") or speaker.startswith("uk-UA-") else "Проверка связи."
+        audio = await asyncio.to_thread(eng.synth, sample_text, speaker, sample_rate)
         return {"ok": bool(len(audio)), "samples": int(len(audio))}
     except Exception as e:  # noqa: BLE001
         return JSONResponse({"ok": False, "error": format_llm_user_error(e)}, status_code=200)

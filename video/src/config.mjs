@@ -30,8 +30,8 @@ export function validateCampaign(campaign) {
     if (!Number.isInteger(campaign.voice.rate) || campaign.voice.rate < -10 || campaign.voice.rate > 10) throw new Error('voice.rate: целое число от -10 до 10');
     if (!Number.isFinite(campaign.voice.gainDb) || campaign.voice.gainDb < -12 || campaign.voice.gainDb > 12) throw new Error('voice.gainDb: число от -12 до 12');
   }
-  if (!Array.isArray(campaign.scenes) || campaign.scenes.length < 1 || campaign.scenes.length > 12) {
-    throw new Error('В сценарии должно быть от 1 до 12 сцен');
+  if (!Array.isArray(campaign.scenes) || campaign.scenes.length < 1 || campaign.scenes.length > 30) {
+    throw new Error('В сценарии должно быть от 1 до 30 сцен');
   }
   const ids = new Set();
   for (const scene of campaign.scenes) {

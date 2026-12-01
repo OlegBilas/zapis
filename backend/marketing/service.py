@@ -118,6 +118,29 @@ class VideoService:
                 items.append(json.loads((folder / "preview.json").read_text(encoding="utf-8")))
         return sorted(items, key=lambda item: item["created_at"], reverse=True)[:12]
 
+    def delete_preview(self, identifier: str) -> dict:
+        """Delete only a generated voice-preview directory, never a render job."""
+        if not ID.fullmatch(identifier):
+            raise ValueError("Неверный идентификатор пробы.")
+        storage = self.storage.resolve()
+        directory = self.storage / identifier
+        if directory.is_symlink():
+            raise ValueError("Каталог пробы недоступен.")
+        resolved = directory.resolve()
+        if not resolved.is_relative_to(storage) or not directory.is_dir():
+            raise FileNotFoundError("Проба не найдена.")
+        marker = directory / "preview.json"
+        if (directory / "job.json").exists() or not marker.is_file():
+            raise FileNotFoundError("Проба не найдена.")
+        try:
+            metadata = json.loads(marker.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ValueError("Не удалось проверить файлы пробы.") from error
+        if metadata.get("id") != identifier or metadata.get("audio") != f"/api/video/files/{identifier}/voice.wav":
+            raise ValueError("Идентификатор не соответствует файлам пробы.")
+        shutil.rmtree(directory)
+        return {"id": identifier, "deleted": True}
+
     def _run_node(self, options: dict, directory: Path, *, progress=None) -> None:
         node = shutil.which("node")
         if not node:
@@ -144,8 +167,8 @@ class VideoService:
     def _snapshot(self, campaign: dict, directory: Path, assets_dir: Path | None = None) -> dict:
         campaign = copy.deepcopy(campaign)
         scenes = campaign.get("scenes")
-        if not isinstance(scenes, list) or not 1 <= len(scenes) <= 12:
-            raise ValueError("Нужно от 1 до 12 сцен.")
+        if not isinstance(scenes, list) or not 1 <= len(scenes) <= 30:
+            raise ValueError("Нужно от 1 до 30 сцен.")
         campaign["voice"] = {"name": "Zapis", "rate": 0, "gainDb": 0}
         assets = {"assets/fonts/NotoSans.ttf"}
         for scene in scenes:

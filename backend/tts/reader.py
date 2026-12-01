@@ -1,4 +1,4 @@
-r"""Чтение исходного текста книги из .txt / .rtf.
+r"""Читання тексту книги чи презентації з .txt / .rtf / .pptx.
 
 Русские .txt часто приходят в cp1251 — поэтому детектим кодировку перебором,
 без внешних зависимостей (charset-normalizer в проект не тянем).
@@ -12,17 +12,29 @@ RTF (.rtf) разбираем своим компактным стрипперо
 
 from __future__ import annotations
 
+import io
+import posixpath
 import re
+import xml.etree.ElementTree as ET
+import zipfile
+import zlib
 
 _ENCODINGS = ("utf-8-sig", "utf-8", "cp1251", "koi8-r", "cp866", "latin-1")
 
 
-def decode_book(data: bytes, filename: str | None = None) -> str:
-    """Извлекает читаемый текст книги из .txt или .rtf.
+def decode_book(
+    data: bytes,
+    filename: str | None = None,
+    pptx_include_notes: list[int] | None = None,
+    pptx_notes: dict[str, str] | None = None,
+    pptx_slide_texts: dict[str, str] | None = None,
+) -> str:
+    """Extract readable text from TXT, RTF, or PPTX.
 
-    Формат определяем по содержимому (сигнатуре RTF), имя файла — лишь подсказка:
-    некоторые экспортеры дают .doc/.rtf вперемешку.
+    RTF is detected by signature; PPTX is selected by its file extension.
     """
+    if filename and filename.lower().endswith(".pptx"):
+        return compose_pptx_text(decode_pptx(data), pptx_include_notes, pptx_notes, slide_sections=True, text_overrides=pptx_slide_texts)
     if _looks_like_rtf(data):
         return _normalize_newlines(decode_rtf(data))
     return decode_txt(data)
@@ -171,3 +183,137 @@ def decode_rtf(data: bytes) -> str:
     result = re.sub(r"[ \t]+\n", "\n", result)
     result = re.sub(r"\n{2,}", "\n\n", result)
     return result.strip()
+
+
+_P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
+_A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
+_PPTX_NS = {"p": _P_NS, "a": _A_NS}
+_PPTX_READ_ERRORS = (ET.ParseError, zipfile.BadZipFile, zlib.error, EOFError, RuntimeError)
+
+
+def _pptx_relationships(archive: zipfile.ZipFile, source_part: str) -> dict[str, dict[str, str]]:
+    rels_part = posixpath.join(
+        posixpath.dirname(source_part), "_rels", posixpath.basename(source_part) + ".rels"
+    )
+    try:
+        root = ET.fromstring(archive.read(rels_part))
+    except KeyError:
+        return {}
+    except _PPTX_READ_ERRORS as exc:
+        raise ValueError("У PPTX пошкоджено список зв’язків між слайдами.") from exc
+    return {
+        relation.get("Id", ""): {
+            "type": relation.get("Type", ""),
+            "target": relation.get("Target", ""),
+            "mode": relation.get("TargetMode", ""),
+        }
+        for relation in root.findall(f"{{{_REL_NS}}}Relationship")
+    }
+
+
+def _pptx_target(source_part: str, target: str) -> str:
+    if target.startswith("/"):
+        return posixpath.normpath(target.lstrip("/"))
+    return posixpath.normpath(posixpath.join(posixpath.dirname(source_part), target))
+
+
+def _paragraphs_text(root: ET.Element) -> str:
+    paragraphs = []
+    for paragraph in root.findall(".//a:p", _PPTX_NS):
+        text = "".join(run.text or "" for run in paragraph.findall(".//a:t", _PPTX_NS)).strip()
+        if text:
+            paragraphs.append(text)
+    return "\n".join(paragraphs)
+
+
+def _pptx_notes_text(xml: bytes) -> str:
+    root = ET.fromstring(xml)
+    paragraphs = []
+    for shape in root.findall(".//p:sp", _PPTX_NS):
+        placeholder = shape.find("./p:nvSpPr/p:nvPr/p:ph", _PPTX_NS)
+        placeholder_type = placeholder.get("type") if placeholder is not None else None
+        if placeholder_type not in (None, "body"):
+            continue
+        text_body = shape.find("p:txBody", _PPTX_NS)
+        if text_body is None:
+            continue
+        text = _paragraphs_text(text_body).strip()
+        if text:
+            paragraphs.append(text)
+    return "\n".join(paragraphs)
+
+
+def decode_pptx(data: bytes) -> list[dict[str, str | int]]:
+    """Return slide text and speaker notes in the presentation's display order."""
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as exc:
+        raise ValueError("Файл не є коректною презентацією PowerPoint (.pptx).") from exc
+
+    with archive:
+        presentation_part = "ppt/presentation.xml"
+        try:
+            presentation = ET.fromstring(archive.read(presentation_part))
+        except (KeyError, ET.ParseError, zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as exc:
+            raise ValueError("У PPTX не знайдено коректний список слайдів.") from exc
+
+        relationships = _pptx_relationships(archive, presentation_part)
+        slide_ids = presentation.findall(".//p:sldId", _PPTX_NS)
+        if not slide_ids:
+            raise ValueError("У презентації немає слайдів.")
+
+        slides = []
+        for number, slide_id in enumerate(slide_ids, 1):
+            relation = relationships.get(slide_id.get(f"{{{_R_NS}}}id", ""), {})
+            if not relation.get("target") or not relation.get("type", "").endswith("/slide"):
+                raise ValueError(f"Не вдалося знайти файл слайда {number} у PPTX.")
+            slide_part = _pptx_target(presentation_part, relation["target"])
+            try:
+                slide_xml = archive.read(slide_part)
+                slide_root = ET.fromstring(slide_xml)
+            except (KeyError, ET.ParseError, zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as exc:
+                raise ValueError(f"Не вдалося прочитати слайд {number} у PPTX.") from exc
+
+            notes = ""
+            for note_relation in _pptx_relationships(archive, slide_part).values():
+                if note_relation["mode"] != "External" and note_relation["type"].endswith("/notesSlide"):
+                    notes_part = _pptx_target(slide_part, note_relation["target"])
+                    try:
+                        notes = _pptx_notes_text(archive.read(notes_part))
+                    except (KeyError, ET.ParseError, zipfile.BadZipFile, zlib.error, EOFError, RuntimeError) as exc:
+                        raise ValueError(f"Не вдалося прочитати нотатки до слайда {number}.") from exc
+                    break
+
+            slides.append({"number": number, "text": _paragraphs_text(slide_root), "notes": notes})
+        return slides
+
+
+def compose_pptx_text(
+    slides: list[dict[str, str | int]], include_notes: list[int] | None = None,
+    notes_overrides: dict[str, str] | None = None,
+    slide_sections: bool = False,
+    text_overrides: dict[str, str] | None = None,
+) -> str:
+    """Join each slide's text and, when selected, its speaker notes."""
+    allowed = {str(slide["number"]) for slide in slides}
+    for overrides, label in ((notes_overrides, "notes"), (text_overrides, "text")):
+        if overrides is not None and (not isinstance(overrides, dict) or any(
+            key not in allowed or not isinstance(value, str) for key, value in overrides.items()
+        )):
+            raise ValueError(f"Invalid slide {label} overrides")
+    selected = None if include_notes is None else {
+        number for number in include_notes if type(number) is int
+    }
+    content = []
+    for slide in slides:
+        number = slide.get("number")
+        parts = [str((text_overrides or {}).get(str(number), slide.get("text", ""))).strip()]
+        notes = str((notes_overrides or {}).get(str(number), slide.get("notes", ""))).strip()
+        if notes and (selected is None or number in selected):
+            parts.append(notes)
+        combined = "\n\n".join(part for part in parts if part)
+        if combined:
+            content.append((f"# Слайд {number}\n\n" if slide_sections else "") + combined)
+    return "\n\n".join(content)

@@ -661,6 +661,45 @@ textarea { resize: vertical; min-height: 60px; font-family: inherit; }
     font-size: 11px;
 }
 
+/* Ukrainian TTS pronunciation dictionary */
+.ukdict-launch { margin: -6px 0 12px; }
+.ukdict-launch button { width: 100%; }
+.ukdict-dialog {
+    width: min(680px, 94vw);
+    max-width: 94vw;
+    max-height: 90vh;
+    padding: 0;
+    overflow: auto;
+    color: var(--text);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.ukdict-dialog::backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(2px); }
+.ukdict { display: grid; gap: 12px; padding: 22px; }
+.ukdict__title { margin: 0; font-size: 20px; }
+.ukdict__intro, .ukdict__hint, .ukdict__empty, .ukdict__status { margin: 0; color: var(--text-muted); line-height: 1.5; }
+.ukdict__label { display: grid; gap: 7px; font-size: 13px; font-weight: 600; }
+.ukdict__input { width: 100%; min-width: 0; padding: 10px 12px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 7px; font: inherit; }
+.ukdict__input:focus-visible, .ukdict__vowel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ukdict__list { display: grid; gap: 6px; max-height: 22vh; overflow: auto; }
+.ukdict__row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.ukdict__entry { flex: 1; font-size: 16px; }
+.ukdict__step-title { margin: 8px 0 0; font-size: 16px; }
+.ukdict__vowels { display: flex; flex-wrap: wrap; gap: 6px; }
+.ukdict__vowel { min-width: 38px; padding: 8px 10px; color: var(--text); background: var(--bg-elev-2); border: 1px solid var(--border); border-radius: 7px; font: inherit; cursor: pointer; }
+.ukdict__vowel:disabled { opacity: .45; cursor: default; }
+.ukdict__vowel--selected, .ukdict__vowel[aria-pressed="true"] { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+.ukdict__preview { display: block; min-height: 24px; padding: 10px 12px; color: var(--text); background: var(--bg); border-left: 3px solid var(--accent); border-radius: 4px; font-size: 18px; }
+.ukdict__toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.ukdict button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 520px) {
+    .ukdict { padding: 16px; }
+    .ukdict__row { flex-wrap: wrap; }
+    .ukdict__entry { flex-basis: 100%; }
+}
+
 .profile-card, .prompt-card {
     background: var(--bg-elev-2);
     border: 1px solid var(--border);

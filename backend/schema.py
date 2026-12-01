@@ -206,6 +206,12 @@ class EdgeSettings(BaseModel):
     voice: str = "ru-RU-DmitryNeural"
 
 
+class SpeechmaSettings(BaseModel):
+    # Speechma API is a paid service; the key is stored in local settings.json.
+    api_key: str = ""
+    voice: str = "Ostap"
+
+
 class UkrainianTTSSettings(BaseModel):
     speaker: Literal["oleksa", "dmytro", "mykyta", "tetiana", "lada"] = "oleksa"
     stress: Literal["dictionary", "model"] = "dictionary"
@@ -216,6 +222,9 @@ class TTSPauses(BaseModel):
     sentence: int = 300
     paragraph: int = 700
     chapter: int = 1500
+    uk_comma: int = Field(default=180, ge=0, le=3000)
+    uk_clause: int = Field(default=250, ge=0, le=3000)
+    uk_sentence: int = Field(default=400, ge=0, le=3000)
 
 
 class TTSNormalize(BaseModel):
@@ -239,7 +248,7 @@ class TTSExport(BaseModel):
 
 
 class TTSSettings(BaseModel):
-    engine: Literal["silero", "piper", "yandex", "sber", "edge", "ukrainian_tts"] = "silero"
+    engine: Literal["silero", "piper", "yandex", "sber", "edge", "speechma", "ukrainian_tts"] = "silero"
     language: str = "ru"
     device: Literal["auto", "cpu", "cuda"] = "cpu"
     silero: SileroSettings = SileroSettings()
@@ -247,6 +256,7 @@ class TTSSettings(BaseModel):
     yandex: YandexSettings = YandexSettings()
     sber: SberSettings = SberSettings()
     edge: EdgeSettings = EdgeSettings()
+    speechma: SpeechmaSettings = SpeechmaSettings()
     ukrainian_tts: UkrainianTTSSettings = UkrainianTTSSettings()
     pauses: TTSPauses = TTSPauses()
     # Резать по предложениям → пауза pauses.sentence после каждого предложения

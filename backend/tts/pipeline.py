@@ -25,6 +25,7 @@ from . import spool as spool_mod
 from . import stress as stress_mod
 from .factory import get_engine
 from .errors import CloudTtsError
+from .punctuation import quiet_samples, split_phrases, uses_ukrainian_prosody
 
 log = logging.getLogger("zavuk.tts.pipeline")
 
@@ -54,6 +55,10 @@ async def synthesize(
     normalizer: Normalizer | None = None,
 ) -> AsyncIterator[dict]:
     pauses = {**DEFAULT_PAUSES, **(pauses or {})}
+    ukrainian = uses_ukrainian_prosody(engine_name, speaker)
+    synth_opts = dict(synth_opts or {})
+    if ukrainian:
+        synth_opts["punctuation_pauses"] = pauses
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     ext = export.file_ext(audio_format)
@@ -86,9 +91,15 @@ async def synthesize(
             "chapter": i,
             "chapters_total": total_ch,
         }
-        if getattr(eng, 'language', None) == 'uk':
+        if engine_name == 'piper' and speaker.startswith('uk_'):
+            from .normalize_uk import normalize_text as normalize_uk
+            norm_text = normalize_uk(await normalizer(ch.text) if normalizer else ch.text)
+        elif engine_name == "speechma" or (engine_name == "edge" and speaker.startswith("uk-UA-")):
+            from .normalize_uk import normalize_text as normalize_uk
+            norm_text = normalize_uk(await normalizer(ch.text) if normalizer else ch.text)
+        elif getattr(eng, 'language', None) == 'uk':
             # Ukrainian adapter owns normalization and stress overrides.
-            norm_text = ch.text
+            norm_text = await normalizer(ch.text) if normalizer else ch.text
         else:
             norm_text = await normalizer(ch.text) if normalizer else normalize_mod.normalize_text(ch.text)
         if accentizer is not None:
@@ -111,6 +122,7 @@ async def synthesize(
     # затем читаем обратно блоками и кодируем потоково — не материализуя весь
     # звук книги в ОЗУ (см. backend.tts.spool / export.AudioStreamWriter).
     done_chunks = 0
+    accented_chunks = []
     files: list[str] = []
     block = sample_rate * 10  # размер блока чтения spool, ~10 с аудио
 
@@ -128,23 +140,45 @@ async def synthesize(
             # Проход 1: синтез главы во временный буфер (память ~ один фрагмент).
             spool = spool_mod.PcmSpool(block)
             try:
+                previous_gap = 0
+                previous_tail = 0
                 for para in paragraphs:
                     for chunk in para:
                         try:
-                            audio = await asyncio.to_thread(
-                                eng.synth, chunk, speaker, sample_rate, **(synth_opts or {})
-                            )
+                            if engine_name == "ukrainian_tts" or (engine_name == "piper" and "#" in speaker):
+                                audio, spoken_text = await asyncio.to_thread(
+                                    eng.synth_with_text, chunk, speaker, sample_rate, **synth_opts
+                                )
+                                accented_chunks.append(spoken_text)
+                            else:
+                                audio = await asyncio.to_thread(
+                                    eng.synth, chunk, speaker, sample_rate, **synth_opts
+                                )
                         except CloudTtsError:
                             # Сбой облака (нет ключа/сети/авторизации) — прерываем книгу
                             # с понятной ошибкой, иначе всё уйдёт в тишину.
                             raise
                         except Exception as e:  # noqa: BLE001 — плохой фрагмент не должен рушить книгу
-                            if engine_name == "ukrainian_tts":
+                            if ukrainian:
                                 raise
                             log.warning("Сбой синтеза фрагмента: %s", e)
                             audio = assemble.silence(pauses["sentence"], sample_rate)
+                        if ukrainian:
+                            missing = round(previous_gap * sample_rate / 1000) - previous_tail - quiet_samples(audio)
+                            if missing > 0:
+                                spool.write(assemble.silence(missing * 1000 / sample_rate, sample_rate))
+                            previous_tail = quiet_samples(audio, True)
+                            audio = assemble.fade_edges(audio, sample_rate)
+                            boundaries = split_phrases(chunk, pauses)
+                            previous_gap = boundaries[-1][1] if boundaries else 0
                         spool.write(audio)
-                        spool.write(assemble.silence(pauses["sentence"], sample_rate))
+                        if not ukrainian:
+                            gap = pauses["sentence"]
+                            if engine_name == "piper":
+                                boundaries = split_phrases(chunk)
+                                if boundaries:
+                                    gap = max(gap, boundaries[-1][1])
+                            spool.write(assemble.silence(gap, sample_rate))
                         done_chunks += 1
                         yield {
                             "stage": "synth",
@@ -153,7 +187,10 @@ async def synthesize(
                             "chapter": idx,
                             "chapters_total": total_ch,
                         }
-                    spool.write(assemble.silence(pauses["paragraph"], sample_rate))
+                    if ukrainian:
+                        previous_gap = max(previous_gap, pauses["paragraph"])
+                    else:
+                        spool.write(assemble.silence(pauses["paragraph"], sample_rate))
                 spool.finish()
                 gain = spool.gain()  # глобальная по главе нормализация пика
 
@@ -193,6 +230,9 @@ async def synthesize(
                 single_writer.close()
             except Exception:  # noqa: BLE001
                 pass
+
+    if accented_chunks:
+        (out_dir / "accented-text.txt").write_text("\n\n".join(accented_chunks), encoding="utf-8")
 
     yield {
         "stage": "done",

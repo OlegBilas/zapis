@@ -1,4 +1,4 @@
-# Separate Python 3.10 environment only.
+# Separate Python 3.11 environment only (torch 2.5.1 does not support Python 3.12+).
 numpy==1.26.4
 scipy==1.11.4
 torch==2.5.1

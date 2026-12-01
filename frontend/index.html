@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Записная книжка</title>
+    <title data-i18n="Записная книжка">Записная книжка</title>
     <link rel="preconnect" href="https://rsms.me/">
     <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
     <link rel="stylesheet" href="/static/style.css">
@@ -14,28 +14,29 @@
     <header class="app-header">
         <div class="brand">
             <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></path>
+                <polyline points="14 2 14 8 20 8"/></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"/></line>
+                <line x1="16" y1="17" x2="8" y2="17"/></line>
             </svg>
-            <span id="app-title">Записная книжка</span>
+            <span id="app-title"><span data-i18n="Записная книжка">Записная книжка</span></span>
         </div>
         <nav class="mode-switch" role="tablist">
-            <button class="mode-btn mode-btn--active" data-mode="transcribe">Транскрипция</button>
-            <button class="mode-btn" data-mode="audiobook">Озвучка</button>
-            <button class="mode-btn" data-mode="video">Видео</button>
+            <button class="mode-btn mode-btn--active" data-mode="transcribe"><span data-i18n="Транскрипция">Транскрипция</span></button>
+            <button class="mode-btn" data-mode="audiobook"><span data-i18n="Озвучка">Озвучка</span></button>
+            <button class="mode-btn" data-mode="video"><span data-i18n="Видео">Видео</span></button>
         </nav>
         <div class="header-actions">
+            <select id="ui-language" aria-label="Мова інтерфейсу" data-i18n-aria-label="Язык интерфейса"><option value="uk">Українська</option><option value="ru">Русский</option></select>
             <span id="asr-status" class="status status--loading">
                 <span class="status__dot"></span>
-                <span class="status__text">Инициализация…</span>
-                <button id="btn-install-gigaam" class="btn--install" hidden>Скачать</button>
+                <span class="status__text"><span data-i18n="Инициализация…">Инициализация…</span></span>
+                <button id="btn-install-gigaam" class="btn--install" hidden><span data-i18n="Скачать">Скачать</span></button>
             </span>
-            <button id="btn-settings" class="btn btn--ghost" title="Настройки">
+            <button id="btn-settings" class="btn btn--ghost" title="Настройки" data-i18n-title="Настройки">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    <circle cx="12" cy="12" r="3"/></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></path>
                 </svg>
             </button>
         </div>
@@ -47,11 +48,11 @@
             <section class="card">
                 <div class="upload-area" id="upload-area">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                        <polyline points="17 8 12 3 7 8"/>
-                        <line x1="12" y1="3" x2="12" y2="15"/>
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></path>
+                        <polyline points="17 8 12 3 7 8"/></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"/></line>
                     </svg>
-                    <div class="upload-area__title">Перетащите файл или нажмите</div>
+                    <div class="upload-area__title"><span data-i18n="Перетащите файл или нажмите">Перетащите файл или нажмите</span></div>
                     <div class="upload-area__hint">mp3 · wav · m4a · ogg · mp4 · mkv · webm · avi</div>
                     <input type="file" id="file-input" accept="audio/*,video/*" hidden>
                 </div>
@@ -59,14 +60,14 @@
 
                 <div class="form-row">
                     <label class="field">
-                        <span>Движок</span>
+                        <span><span data-i18n="Движок">Движок</span></span>
                         <select id="select-engine">
-                            <option value="gigaam">GigaAM (русский)</option>
-                            <option value="whisper">Whisper (мультиязычный)</option>
+                            <option value="gigaam" data-i18n="GigaAM (русский)">GigaAM (русский)</option>
+                            <option value="whisper" data-i18n="Whisper (мультиязычный)">Whisper (мультиязычный)</option>
                         </select>
                     </label>
                     <label class="field">
-                        <span>Язык</span>
+                        <span><span data-i18n="Язык">Язык</span></span>
                         <select id="select-language"></select>
                     </label>
                 </div>
@@ -75,27 +76,27 @@
                 <div id="diarization-box" hidden>
                     <label class="field field--check">
                         <input type="checkbox" id="chk-diarize">
-                        <span>Определять говорящих</span>
+                        <span><span data-i18n="Определять говорящих">Определять говорящих</span></span>
                     </label>
                     <label class="field" id="speakers-field" hidden>
-                        <span>Сколько говорящих (0 — определить самому)</span>
+                        <span><span data-i18n="Сколько говорящих (0 — определить самому)">Сколько говорящих (0 — определить самому)</span></span>
                         <input type="number" id="num-speakers" min="0" max="20" step="1" value="0">
                     </label>
                     <p class="hint" id="diarization-note" hidden></p>
                 </div>
 
                 <button id="btn-transcribe" class="btn btn--primary btn--block" disabled>
-                    Транскрибировать
+                    <span data-i18n="Транскрибировать">Транскрибировать</span>
                 </button>
 
                 <div class="progress" id="progress" hidden>
                     <div class="spinner"></div>
-                    <span id="progress-text">Транскрибация…</span>
+                    <span id="progress-text"><span data-i18n="Транскрибация…">Транскрибация…</span></span>
                 </div>
             </section>
 
             <section class="card" id="export-card" hidden>
-                <h3 class="card__title">Экспорт</h3>
+                <h3 class="card__title"><span data-i18n="Экспорт">Экспорт</span></h3>
                 <div class="btn-row">
                     <button class="btn btn--secondary" data-export="txt">TXT</button>
                     <button class="btn btn--secondary" data-export="srt">SRT</button>
@@ -104,7 +105,7 @@
             </section>
 
             <section class="card card--library" id="library-card">
-                <h3 class="card__title">Сохранённые расшифровки</h3>
+                <h3 class="card__title"><span data-i18n="Сохранённые расшифровки">Сохранённые расшифровки</span></h3>
                 <div class="library-list" id="library-list"></div>
             </section>
         </aside>
@@ -112,42 +113,42 @@
         <!-- Правая панель: транскрипт / ИИ -->
         <section class="panel panel--right">
             <div class="tabs" role="tablist">
-                <button class="tab tab--active" data-tab="transcript" role="tab">Транскрипт</button>
-                <button class="tab" data-tab="ai" role="tab">ИИ-обработка</button>
+                <button class="tab tab--active" data-tab="transcript" role="tab"><span data-i18n="Транскрипт">Транскрипт</span></button>
+                <button class="tab" data-tab="ai" role="tab"><span data-i18n="ИИ-обработка">ИИ-обработка</span></button>
             </div>
 
             <!-- Транскрипт -->
             <div class="tab-panel tab-panel--active" data-panel="transcript">
                 <div class="transcript-toolbar" id="transcript-toolbar" hidden>
-                    <input type="search" id="transcript-search" placeholder="Поиск по тексту…">
-                    <button class="btn btn--ghost btn--sm" id="btn-copy-transcript">Скопировать текст</button>
+                    <input type="search" id="transcript-search" placeholder="Поиск по тексту…" data-i18n-placeholder="Поиск по тексту…">
+                    <button class="btn btn--ghost btn--sm" id="btn-copy-transcript"><span data-i18n="Скопировать текст">Скопировать текст</span></button>
                 </div>
                 <div class="transcript empty" id="transcript">
-                    <div class="empty__hint">Загрузите файл слева, чтобы получить транскрипт.</div>
+                    <div class="empty__hint"><span data-i18n="Загрузите файл слева, чтобы получить транскрипт.">Загрузите файл слева, чтобы получить транскрипт.</span></div>
                 </div>
             </div>
 
             <!-- ИИ -->
             <div class="tab-panel" data-panel="ai">
                 <div class="ai-presets">
-                    <button class="btn btn--secondary preset-btn" data-preset="youtube_description">YouTube описание</button>
-                    <button class="btn btn--secondary preset-btn" data-preset="youtube_timecodes">YouTube таймкоды</button>
-                    <button class="btn btn--secondary preset-btn" data-preset="telegram_post">Telegram пост</button>
-                    <button class="btn btn--secondary preset-btn" data-preset="article">Статья</button>
+                    <button class="btn btn--secondary preset-btn" data-preset="youtube_description"><span data-i18n="YouTube описание">YouTube описание</span></button>
+                    <button class="btn btn--secondary preset-btn" data-preset="youtube_timecodes"><span data-i18n="YouTube таймкоды">YouTube таймкоды</span></button>
+                    <button class="btn btn--secondary preset-btn" data-preset="telegram_post"><span data-i18n="Telegram пост">Telegram пост</span></button>
+                    <button class="btn btn--secondary preset-btn" data-preset="article"><span data-i18n="Статья">Статья</span></button>
                 </div>
 
                 <div class="custom-prompt">
                     <label class="field">
-                        <span>Своё задание к транскрипту</span>
+                        <span><span data-i18n="Своё задание к транскрипту">Своё задание к транскрипту</span></span>
                         <textarea id="custom-prompt" rows="3"
-                            placeholder="Например: «Сделай 5 ключевых тезисов» или «Сократи до твита»"></textarea>
+                            placeholder="Например: «Сделай 5 ключевых тезисов» или «Сократи до твита»" data-i18n-placeholder="Например: «Сделай 5 ключевых тезисов» или «Сократи до твита»"></textarea>
                     </label>
-                    <button class="btn btn--primary" id="btn-custom-ask" disabled>Спросить</button>
+                    <button class="btn btn--primary" id="btn-custom-ask" disabled><span data-i18n="Спросить">Спросить</span></button>
                 </div>
 
                 <div class="ai-history" id="ai-history">
                     <div class="empty">
-                        <div class="empty__hint">Сначала получите транскрипт, затем нажмите кнопку или задайте свой вопрос.</div>
+                        <div class="empty__hint"><span data-i18n="Сначала получите транскрипт, затем нажмите кнопку или задайте свой вопрос.">Сначала получите транскрипт, затем нажмите кнопку или задайте свой вопрос.</span></div>
                     </div>
                 </div>
             </div>
@@ -160,48 +161,51 @@
             <section class="card">
                 <div class="upload-area" id="tts-upload-area">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                        <line x1="16" y1="13" x2="8" y2="13"/>
-                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></path>
+                        <polyline points="14 2 14 8 20 8"/></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"/></line>
+                        <line x1="16" y1="17" x2="8" y2="17"/></line>
                     </svg>
-                    <div class="upload-area__title">Перетащите .txt или .rtf или нажмите</div>
-                    <div class="upload-area__hint">текстовый файл книги · txt, rtf</div>
-                    <input type="file" id="tts-file-input" accept=".txt,.rtf,text/plain,application/rtf,text/rtf" hidden>
+                    <div class="upload-area__title"><span data-i18n="Перетащите .txt, .rtf или .pptx либо нажмите">Перетащите .txt, .rtf или .pptx либо нажмите</span></div>
+                    <div class="upload-area__hint"><span data-i18n="Текст книги или презентация PowerPoint · TXT, RTF, PPTX">Текст книги или презентация PowerPoint · TXT, RTF, PPTX</span></div>
+                    <input type="file" id="tts-file-input" accept=".txt,.rtf,.pptx,text/plain,application/rtf,text/rtf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
                 </div>
                 <div class="upload-meta" id="tts-upload-meta" hidden></div>
+                <div class="tts-pptx-preview" id="tts-pptx-preview" hidden></div>
 
                 <label class="field">
-                    <span>Название</span>
-                    <input type="text" id="tts-title" placeholder="Название книги">
+                    <span><span data-i18n="Название">Название</span></span>
+                    <input type="text" id="tts-title" placeholder="Название книги" data-i18n-placeholder="Название книги">
                 </label>
                 <label class="field">
-                    <span>Автор</span>
-                    <input type="text" id="tts-author" placeholder="Автор (необязательно)">
+                    <span><span data-i18n="Автор">Автор</span></span>
+                    <input type="text" id="tts-author" placeholder="Автор (необязательно)" data-i18n-placeholder="Автор (необязательно)">
                 </label>
 
                 <div class="form-row">
                     <label class="field">
-                        <span>Движок</span>
+                        <span><span data-i18n="Движок">Движок</span></span>
                         <select id="tts-engine">
-                            <option value="silero">Silero — быстро</option>
-                            <option value="piper">Piper — качество</option>
-                            <option value="ukrainian_tts">Ukrainian TTS — українська (офлайн)</option>
-                            <option value="yandex">Яндекс SpeechKit — облако</option>
-                            <option value="sber">Сбер SaluteSpeech — облако</option>
-                            <option value="edge">Microsoft Edge — нейронный (бесплатно)</option>
+                            <option value="silero" data-ru-only data-i18n="Silero — быстро">Silero — быстро</option>
+                            <option value="piper" data-i18n="Piper — качество">Piper — качество</option>
+                            <option value="ukrainian_tts" data-i18n="Ukrainian TTS — українська (офлайн)">Ukrainian TTS — українська (офлайн)</option>
+                            <option value="yandex" data-ru-only data-i18n="Яндекс SpeechKit — облако">Яндекс SpeechKit — облако</option>
+                            <option value="sber" data-ru-only data-i18n="Сбер SaluteSpeech — облако">Сбер SaluteSpeech — облако</option>
+                            <option value="edge" data-i18n="Microsoft Edge — нейронный (бесплатно)">Microsoft Edge — нейронный (бесплатно)</option>
+                            <option value="speechma" data-i18n="Speechma API — платный">Speechma API — платный</option>
                         </select>
                     </label>
                     <label class="field">
-                        <span>Голос</span>
+                        <span><span data-i18n="Голос">Голос</span></span>
                         <select id="tts-speaker"></select>
                     </label>
                 </div>
 
+                <p class="hint" id="tts-piper-dependency" hidden data-i18n="Piper ukrainian_tts-medium потребує PREPARE-UKRAINIAN-TTS.cmd для наголосів. Голоси high та x_low використовують espeak і не потребують окремого середовища Ukrainian TTS.">Piper ukrainian_tts-medium потребує PREPARE-UKRAINIAN-TTS.cmd для наголосів. Голоси high та x_low використовують espeak і не потребують окремого середовища Ukrainian TTS.</p>
                 <div class="tts-cloud-creds" id="tts-cloud-creds" hidden>
                     <div class="tts-cloud-creds__hint" id="tts-cloud-hint"></div>
                     <label class="field" data-engine="yandex">
-                        <span>API-ключ Яндекса</span>
+                        <span><span data-i18n="API-ключ Яндекса">API-ключ Яндекса</span></span>
                         <input type="password" id="tts-yandex-key" placeholder="Api-Key" autocomplete="off">
                     </label>
                     <label class="field" data-engine="yandex">
@@ -209,87 +213,106 @@
                         <input type="text" id="tts-yandex-folder" placeholder="b1g..." autocomplete="off">
                     </label>
                     <label class="field" data-engine="sber">
-                        <span>client_id (Сбер)</span>
-                        <input type="text" id="tts-sber-id" placeholder="ID приложения" autocomplete="off">
+                        <span><span data-i18n="client_id (Сбер)">client_id (Сбер)</span></span>
+                        <input type="text" id="tts-sber-id" placeholder="ID приложения" autocomplete="off" data-i18n-placeholder="ID приложения">
                     </label>
                     <label class="field" data-engine="sber">
-                        <span>client_secret (Сбер)</span>
-                        <input type="password" id="tts-sber-secret" placeholder="секрет приложения" autocomplete="off">
+                        <span><span data-i18n="client_secret (Сбер)">client_secret (Сбер)</span></span>
+                        <input type="password" id="tts-sber-secret" placeholder="секрет приложения" autocomplete="off" data-i18n-placeholder="секрет приложения">
+                    </label>
+                    <label class="field" data-engine="speechma">
+                        <span data-i18n="Ключ Speechma API">Ключ Speechma API</span>
+                        <input type="password" id="tts-speechma-key" placeholder="sm_…" autocomplete="off">
+                        <span class="hint"><span data-i18n="Тариф Speechma API платный: Starter от $9/мес. Синтез использует квоту провайдера.">Тариф Speechma API платный: Starter от $9/мес. Синтез использует квоту провайдера.</span> <a href="https://speechma.com/api/" target="_blank" rel="noopener" data-i18n="Документация и тарифы">Документация и тарифы</a>.</span>
                     </label>
                     <div class="form-row">
-                        <button class="btn btn--secondary btn--sm" type="button" id="tts-cloud-save">Сохранить ключи</button>
-                        <button class="btn btn--secondary btn--sm" type="button" id="tts-cloud-test">Проверить</button>
+                        <button class="btn btn--secondary btn--sm" type="button" id="tts-cloud-save"><span data-i18n="Сохранить ключи">Сохранить ключи</span></button>
+                        <button class="btn btn--secondary btn--sm" type="button" id="tts-cloud-test"><span data-i18n="Проверить">Проверить</span></button>
                     </div>
                 </div>
 
                 <div class="form-row">
                     <label class="field" id="tts-rate-field">
-                        <span>Частота</span>
+                        <span><span data-i18n="Частота">Частота</span></span>
                         <select id="tts-sample-rate">
-                            <option value="48000">48 кГц</option>
-                            <option value="24000">24 кГц</option>
-                            <option value="8000">8 кГц</option>
+                            <option value="48000" data-i18n="48 кГц">48 кГц</option>
+                            <option value="24000" data-i18n="24 кГц">24 кГц</option>
+                            <option value="8000" data-i18n="8 кГц">8 кГц</option>
                         </select>
                     </label>
                     <label class="field">
-                        <span>Формат</span>
+                        <span><span data-i18n="Формат">Формат</span></span>
                         <select id="tts-format">
                             <option value="mp3">MP3</option>
-                            <option value="m4b">M4B (аудиокнига)</option>
+                            <option value="m4b" data-i18n="M4B (аудиокнига)">M4B (аудиокнига)</option>
                             <option value="m4a">M4A</option>
                             <option value="wav">WAV</option>
                         </select>
                     </label>
                 </div>
 
-                <label class="field" id="tts-uk-speed-field" hidden>Швидкість <input id="tts-uk-speed" type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>
-                <label class="field" id="tts-uk-stress-field" hidden>Наголоси<select id="tts-uk-stress"><option value="dictionary">Словникові</option><option value="model">Модельні</option></select></label>
+                <label class="field" id="tts-uk-speed-field" hidden><span data-i18n="Швидкість">Швидкість</span> <input id="tts-uk-speed" type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>
+
+                <div class="ukdict-launch" id="tts-uk-dictionary-field" hidden></div>
                 <label class="field" id="tts-speed-field" hidden>
-                    <span>Темп речи (Piper): <small id="tts-speed-val">1.0</small> <small>— меньше = быстрее</small></span>
+                    <span><span data-i18n="Темп речи (Piper):">Темп речи (Piper):</span> <small id="tts-speed-val">1.0</small> <small><span data-i18n="— меньше = быстрее">— меньше = быстрее</span></small></span>
                     <input type="range" id="tts-piper-speed" min="0.7" max="1.4" step="0.05" value="1.0">
                 </label>
 
                 <label class="field field--check">
                     <input type="checkbox" id="tts-split" checked>
-                    <span>Файл на главу</span>
+                    <span><span data-i18n="Файл на главу">Файл на главу</span></span>
                 </label>
+                <p class="hint" id="tts-pptx-single-file-hint" hidden><span data-i18n="Для презентації буде створено один аудіофайл.">Для презентації буде створено один аудіофайл.</span></p>
 
                 <label class="field field--check">
                     <input type="checkbox" id="tts-pause-each">
-                    <span>Паузы между предложениями</span>
+                    <span><span data-i18n="Паузы между предложениями">Паузы между предложениями</span></span>
                 </label>
 
                 <label class="field field--check" id="tts-accent-field">
                     <input type="checkbox" id="tts-accent" checked>
-                    <span>Точные ударения (ruaccent) <small id="tts-accent-note"></small></span>
+                    <span><span data-i18n="Точные ударения (ruaccent)">Точные ударения (ruaccent)</span> <small id="tts-accent-note"></small></span>
                 </label>
+                <label class="field field--check" id="tts-uk-stress-field" hidden><input type="checkbox" id="tts-uk-stress" checked><span data-i18n="Наголоси для UKRAINIAN-TTS">Наголоси для UKRAINIAN-TTS</span></label>
 
                 <label class="field field--check">
                     <input type="checkbox" id="tts-use-llm">
-                    <span>LLM-нормализация текста (через LLM-профили из настроек)</span>
+                    <span><span data-i18n="LLM-нормализация текста (через LLM-профили из настроек)">LLM-нормализация текста (через LLM-профили из настроек)</span></span>
                 </label>
 
                 <button id="btn-synthesize" class="btn btn--primary btn--block" disabled>
-                    Озвучить
+                    <span data-i18n="Озвучить">Озвучить</span>
                 </button>
 
                 <div class="progress progress--bar" id="tts-progress" hidden>
                     <div class="progress__track"><div class="progress__fill" id="tts-progress-fill"></div></div>
-                    <span id="tts-progress-text">Подготовка…</span>
+                    <span id="tts-progress-text"><span data-i18n="Подготовка…">Подготовка…</span></span>
                 </div>
             </section>
         </aside>
 
         <section class="panel panel--right">
+            <section id="tts-accent-preview" class="card tts-accent-workspace">
+<h3 data-i18n="Общий текст озвучивания">Загальний текст озвучення</h3>
+<p class="hint" data-i18n="Загрузите общий текст из файла и отредактируйте его. Нажмите «Использовать для озвучивания», чтобы применить изменения. Кнопки ударений доступны для поддерживаемых голосов."></p>
+<button type="button" id="tts-accent-load" class="btn btn--secondary" data-i18n="Взять текст из файла">Взяти текст із файлу</button>
+<details class="tts-accent-original"><summary data-i18n="Исходный текст">Початковий текст</summary><label class="field" for="tts-accent-source"><textarea id="tts-accent-source" rows="5" maxlength="20000" aria-label="Початковий текст" data-i18n-aria-label="Исходный текст"></textarea></label></details>
+<button type="button" id="tts-accent-auto" class="btn btn--secondary" data-i18n="Расставить ударения">Розставити наголоси</button>
+<div class="field tts-accent-result-field"><label for="tts-accent-result" data-i18n="Текст озвучивания — можно редактировать">Текст озвучення — можна редагувати</label><div id="tts-accent-toolbar" hidden></div><textarea id="tts-accent-result" rows="24" maxlength="20000"></textarea></div>
+<button type="button" id="tts-accent-use" class="btn btn--primary" data-i18n="Использовать для озвучивания">Використати для озвучення</button>
+<p id="tts-accent-status" class="hint" role="status" aria-live="polite"></p>
+</section>
+
             <div class="tabs" role="tablist">
-                <button class="tab tab--active" role="tab">Результат</button>
+                <button class="tab tab--active" role="tab"><span data-i18n="Результат">Результат</span></button>
             </div>
             <div class="tab-panel tab-panel--active">
                 <div class="tts-result empty" id="tts-result">
-                    <div class="empty__hint">Загрузите .txt слева и нажмите «Озвучить».</div>
+                    <div class="empty__hint"><span data-i18n="Загрузите .txt слева и нажмите «Озвучить».">Загрузите .txt слева и нажмите «Озвучить».</span></div>
                 </div>
                 <div class="tts-history">
-                    <div class="tts-history__head">История озвучек</div>
+                    <div class="tts-history__head"><span data-i18n="История озвучек">История озвучек</span></div>
                     <div class="tts-history__list" id="tts-runs"></div>
                 </div>
             </div>
@@ -298,54 +321,56 @@
 
     <main id="view-video" class="video-workspace" hidden>
         <div class="video-heading">
-            <div><p class="video-eyebrow">СТУДИЯ РОЛИКОВ</p><h1>Покажите, какую задачу решает продукт</h1><p>Сценарий, реальные экраны, голос и анимация в одном проекте.</p></div>
-            <div><span id="video-health" role="status">Проверяем инструменты…</span><p><a class="video-guide-link" href="/video-guide/recording.html" target="_blank" rel="noopener">Как повторить сборку под запись</a></p></div>
+            <div><p class="video-eyebrow"><span data-i18n="СТУДИЯ РОЛИКОВ">СТУДИЯ РОЛИКОВ</span></p><h1><span data-i18n="Покажите, какую задачу решает продукт">Покажите, какую задачу решает продукт</span></h1><p><span data-i18n="Сценарий, реальные экраны, голос и анимация в одном проекте.">Сценарий, реальные экраны, голос и анимация в одном проекте.</span></p></div>
+            <div><span id="video-health" role="status"><span data-i18n="Проверяем инструменты…">Проверяем инструменты…</span></span><p><a class="video-guide-link" href="/video-guide/recording.html" target="_blank" rel="noopener"><span data-i18n="Как повторить сборку под запись">Как повторить сборку под запись</span></a></p></div>
         </div>
         <div class="video-columns">
             <section class="video-editor">
                 <div class="video-card">
-                    <h2>1. Сценарий и экраны</h2>
+                    <h2><span data-i18n="1. Сценарий и экраны">1. Сценарий и экраны</span></h2>
                     <div class="video-row">
-                        <label class="field">Готовый пример<select id="video-example"><option value="edo-short">ЭДО · короткий ролик</option><option value="edo">ЭДО · подробный ролик</option><option value="motion">Анимация конвейера</option></select></label>
-                        <button id="video-load-example" class="btn btn--ghost">Загрузить</button>
+                        <label class="field"><span data-i18n="Готовый пример">Готовый пример</span><select id="video-example"><option value="edo-short" data-i18n="ЭДО · короткий ролик">ЭДО · короткий ролик</option><option value="edo" data-i18n="ЭДО · подробный ролик">ЭДО · подробный ролик</option><option value="motion" data-i18n="Анимация конвейера">Анимация конвейера</option></select></label>
+                        <button id="video-load-example" class="btn btn--ghost"><span data-i18n="Загрузить">Загрузить</span></button>
                     </div>
-                    <label class="field">Название проекта<input id="video-product" maxlength="100"></label>
+                    <label class="field"><span data-i18n="Название проекта">Название проекта</span><input id="video-product" maxlength="100"></label>
                     <div id="video-scenes" class="video-scenes"></div>
-                    <details class="video-json"><summary>Сценарий JSON: схемы, шаги, цвета и появление элементов</summary>
-                        <textarea id="video-json" rows="14" spellcheck="false" aria-label="Сценарий JSON"></textarea>
-                        <div class="video-row"><button id="video-apply-json" class="btn btn--ghost">Применить JSON</button><button id="video-download-json" class="btn btn--ghost">Сохранить JSON</button><label class="btn btn--ghost">Открыть JSON<input type="file" id="video-import-json" accept=".json" hidden></label></div>
-                        <p class="hint">Типы сцен: title, screenshot, flow, steps, compare, cta. В revealAt задаются секунды появления элементов. Скриншоты загружаются в карточке сцены.</p>
+                    <details class="video-json"><summary><span data-i18n="Сценарий JSON: схемы, шаги, цвета и появление элементов">Сценарий JSON: схемы, шаги, цвета и появление элементов</span></summary>
+                        <textarea id="video-json" rows="14" spellcheck="false" aria-label="Сценарий JSON" data-i18n-aria-label="Сценарий JSON"></textarea>
+                        <div class="video-row"><button id="video-apply-json" class="btn btn--ghost"><span data-i18n="Применить JSON">Применить JSON</span></button><button id="video-download-json" class="btn btn--ghost"><span data-i18n="Сохранить JSON">Сохранить JSON</span></button><label class="btn btn--ghost"><span data-i18n="Открыть JSON">Открыть JSON</span><input type="file" id="video-import-json" accept=".json" hidden></label></div>
+                        <p class="hint"><span data-i18n="Типы сцен: title, screenshot, flow, steps, compare, cta. В revealAt задаются секунды появления элементов. Скриншоты загружаются в карточке сцены.">Типы сцен: title, screenshot, flow, steps, compare, cta. В revealAt задаются секунды появления элементов. Скриншоты загружаются в карточке сцены.</span></p>
                     </details>
                 </div>
             </section>
             <aside class="video-controls">
                 <section class="video-card">
-                    <h2>2. Сначала послушайте голос</h2>
-                    <label class="field">Движок Zapis<select id="video-engine"><option value="silero">Silero · офлайн</option><option value="piper">Piper · офлайн</option><option value="ukrainian_tts">Ukrainian TTS · українська</option><option value="edge">Edge · онлайн</option><option value="yandex">Яндекс SpeechKit</option><option value="sber">Сбер SaluteSpeech</option></select></label>
-                    <label class="field">Голос<select id="video-speaker"></select></label>
+                    <h2><span data-i18n="2. Сначала послушайте голос">2. Сначала послушайте голос</span></h2>
+                    <label class="field"><span data-i18n="Движок Zapis">Движок Zapis</span><select id="video-engine"><option value="silero" data-ru-only data-i18n="Silero · офлайн">Silero · офлайн</option><option value="piper" data-i18n="Piper · офлайн">Piper · офлайн</option><option value="ukrainian_tts" data-i18n="Ukrainian TTS · українська">Ukrainian TTS · українська</option><option value="edge" data-i18n="Edge · онлайн">Edge · онлайн</option><option value="yandex" data-ru-only data-i18n="Яндекс SpeechKit">Яндекс SpeechKit</option><option value="sber" data-ru-only data-i18n="Сбер SaluteSpeech">Сбер SaluteSpeech</option><option value="speechma" data-i18n="Speechma API — платный">Speechma API — платный</option></select></label>
+                    <label class="field"><span data-i18n="Голос">Голос</span><select id="video-speaker"></select></label>
                     <p class="hint" id="video-voice-hint"></p>
-                    <label class="field">Текст пробы<textarea id="video-preview-text" rows="3" maxlength="420">Типовой обмен не даёт нужных фильтров? Проверьте документы в предпросмотре и перенесите только нужные данные.</textarea></label>
-                    <label class="field field--check"><input type="checkbox" id="video-normalize" checked><span>Разворачивать числа и сокращения</span></label>
-                    <label class="field field--check"><input type="checkbox" id="video-accent"><span>Ударения ruaccent для Silero</span></label>
-                    <label class="field" id="video-uk-speed-field" hidden>Швидкість <input id="video-uk-speed" type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>
-                    <label class="field" id="video-uk-stress-field" hidden>Наголоси<select id="video-uk-stress"><option value="dictionary">Словникові</option><option value="model">Модельні</option></select></label>
-                    <label class="field" id="video-speed-field" hidden>Длительность речи Piper: <span id="video-speed-label">1.00</span><input type="range" id="video-speed" min="0.7" max="1.4" step="0.05" value="1"></label>
-                    <button id="video-preview" class="btn btn--ghost btn--block">Прослушать пробу</button>
+                    <label class="field"><span data-i18n="Текст пробы">Текст пробы</span><textarea id="video-preview-text" rows="3" maxlength="420">Типовой обмен не даёт нужных фильтров? Проверьте документы в предпросмотре и перенесите только нужные данные.</textarea></label>
+                    <label class="field field--check"><input type="checkbox" id="video-normalize" checked><span><span data-i18n="Разворачивать числа и сокращения">Разворачивать числа и сокращения</span></span></label>
+                    <label class="field field--check"><input type="checkbox" id="video-accent"><span><span data-i18n="Ударения ruaccent для Silero">Ударения ruaccent для Silero</span></span></label>
+                <label class="field field--check" id="video-uk-stress-field" hidden><input type="checkbox" id="video-uk-stress" checked><span data-i18n="Наголоси для UKRAINIAN-TTS">Наголоси для UKRAINIAN-TTS</span></label>
+                    <label class="field" id="video-uk-speed-field" hidden><span data-i18n="Швидкість">Швидкість</span> <input id="video-uk-speed" type="range" min="0.7" max="1.5" step="0.05" value="1" oninput="this.nextElementSibling.value=this.value"><output>1</output></label>
+
+                    <div class="ukdict-launch" id="video-uk-dictionary-field" hidden></div>
+                    <label class="field" id="video-speed-field" hidden><span data-i18n="Длительность речи Piper:">Длительность речи Piper:</span> <span id="video-speed-label">1.00</span><input type="range" id="video-speed" min="0.7" max="1.4" step="0.05" value="1"></label>
+                    <button id="video-preview" class="btn btn--ghost btn--block"><span data-i18n="Прослушать пробу">Прослушать пробу</span></button>
                     <div id="video-voice-samples"></div>
                 </section>
                 <section class="video-card">
-                    <h2>3. Соберите ролик</h2>
-                    <label class="field">Формат<select id="video-format"><option value="landscape">16:9 · горизонтальный</option><option value="portrait">9:16 · вертикальный</option><option value="all">Оба формата</option></select></label>
-                    <label class="field">Качество<select id="video-preset"><option value="recording">Быстрая проба · 360p, 12 кадров/с</option><option value="draft">Просмотр · 720p, 24 кадра/с</option><option value="full">Готовый ролик · 1080p, 24 кадра/с</option></select></label>
-                    <div class="video-row"><button id="video-storyboard" class="btn btn--ghost">Раскадровка</button><button id="video-render" class="btn btn--primary">Собрать с голосом</button></div>
-                    <p class="hint">Раскадровка помогает проверить текст и экраны без озвучки. Длительность сцен в ролике подстраивается под речь.</p>
+                    <h2><span data-i18n="3. Соберите ролик">3. Соберите ролик</span></h2>
+                    <label class="field"><span data-i18n="Формат">Формат</span><select id="video-format"><option value="landscape" data-i18n="16:9 · горизонтальный">16:9 · горизонтальный</option><option value="portrait" data-i18n="9:16 · вертикальный">9:16 · вертикальный</option><option value="all" data-i18n="Оба формата">Оба формата</option></select></label>
+                    <label class="field"><span data-i18n="Качество">Качество</span><select id="video-preset"><option value="recording" data-i18n="Быстрая проба · 360p, 12 кадров/с">Быстрая проба · 360p, 12 кадров/с</option><option value="draft" data-i18n="Просмотр · 720p, 24 кадра/с">Просмотр · 720p, 24 кадра/с</option><option value="full" data-i18n="Готовый ролик · 1080p, 24 кадра/с">Готовый ролик · 1080p, 24 кадра/с</option></select></label>
+                    <div class="video-row"><button id="video-storyboard" class="btn btn--ghost"><span data-i18n="Раскадровка">Раскадровка</span></button><button id="video-render" class="btn btn--primary"><span data-i18n="Собрать с голосом">Собрать с голосом</span></button></div>
+                    <p class="hint"><span data-i18n="Раскадровка помогает проверить текст и экраны без озвучки. Длительность сцен в ролике подстраивается под речь.">Раскадровка помогает проверить текст и экраны без озвучки. Длительность сцен в ролике подстраивается под речь.</span></p>
                     <p id="video-progress" role="status" aria-live="polite"></p>
                     <p id="video-error" role="alert" hidden></p>
                 </section>
             </aside>
         </div>
-        <section class="video-card" id="video-result" hidden><h2>Результат</h2><div id="video-outputs"></div></section>
-        <section class="video-card"><h2>История сборок</h2><div id="video-history"><p class="hint">Здесь появятся раскадровки и ролики.</p></div></section>
+        <section class="video-card" id="video-result" hidden><h2><span data-i18n="Результат">Результат</span></h2><div id="video-outputs"></div></section>
+        <section class="video-card"><h2><span data-i18n="История сборок">История сборок</span></h2><div id="video-history"><p class="hint"><span data-i18n="Здесь появятся раскадровки и ролики.">Здесь появятся раскадровки и ролики.</span></p></div></section>
     </main>
 
     <!-- Settings modal -->
@@ -353,16 +378,16 @@
         <div class="modal__backdrop" data-close></div>
         <div class="modal__content">
             <div class="modal__header">
-                <h3>Настройки</h3>
+                <h3><span data-i18n="Настройки">Настройки</span></h3>
                 <button class="btn btn--ghost btn--sm" data-close>×</button>
             </div>
 
             <div class="modal__tabs" role="tablist">
                 <button class="modal-tab modal-tab--active" data-modal-tab="asr">ASR</button>
-                <button class="modal-tab" data-modal-tab="llm">LLM-профили</button>
-                <button class="modal-tab" data-modal-tab="tts">Озвучка</button>
-                <button class="modal-tab" data-modal-tab="prompts">Промпты</button>
-                <button class="modal-tab" data-modal-tab="appearance">Вид</button>
+                <button class="modal-tab" data-modal-tab="llm"><span data-i18n="LLM-профили">LLM-профили</span></button>
+                <button class="modal-tab" data-modal-tab="tts"><span data-i18n="Озвучка">Озвучка</span></button>
+                <button class="modal-tab" data-modal-tab="prompts"><span data-i18n="Промпты">Промпты</span></button>
+                <button class="modal-tab" data-modal-tab="appearance"><span data-i18n="Вид">Вид</span></button>
             </div>
 
             <div class="modal__body">
@@ -370,107 +395,112 @@
                 <div class="modal-panel modal-panel--active" data-modal-panel="asr">
                     <div class="form-row">
                         <label class="field">
-                            <span>Движок по умолчанию</span>
+                            <span><span data-i18n="Движок по умолчанию">Движок по умолчанию</span></span>
                             <select id="settings-engine">
-                                <option value="gigaam">GigaAM (русский)</option>
-                                <option value="whisper">Whisper (мультиязычный)</option>
+                                <option value="gigaam" data-i18n="GigaAM (русский)">GigaAM (русский)</option>
+                                <option value="whisper" data-i18n="Whisper (мультиязычный)">Whisper (мультиязычный)</option>
                             </select>
                         </label>
                         <label class="field">
-                            <span>Язык по умолчанию</span>
+                            <span><span data-i18n="Язык по умолчанию">Язык по умолчанию</span></span>
                             <select id="settings-language"></select>
                         </label>
                     </div>
                     <label class="field">
-                        <span>Размер модели Whisper</span>
+                        <span><span data-i18n="Размер модели Whisper">Размер модели Whisper</span></span>
                         <select id="settings-whisper-model">
-                            <option value="tiny">tiny — самый быстрый, ~75 MB</option>
+                            <option value="tiny" data-i18n="tiny — самый быстрый, ~75 MB">tiny — самый быстрый, ~75 MB</option>
                             <option value="base">base — ~150 MB</option>
-                            <option value="small">small — ~500 MB (рекомендуется)</option>
+                            <option value="small" data-i18n="small — ~500 MB (рекомендуется)">small — ~500 MB (рекомендуется)</option>
                             <option value="medium">medium — ~1.5 GB</option>
                             <option value="large-v2">large-v2 — ~3 GB</option>
-                            <option value="large-v3">large-v3 — ~3 GB, лучшая точность</option>
+                            <option value="large-v3" data-i18n="large-v3 — ~3 GB, лучшая точность">large-v3 — ~3 GB, лучшая точность</option>
                         </select>
                     </label>
-                    <p class="hint">Модель скачивается лениво при первой транскрипции на этом размере.</p>
+                    <p class="hint"><span data-i18n="Модель скачивается лениво при первой транскрипции на этом размере.">Модель скачивается лениво при первой транскрипции на этом размере.</span></p>
 
                     <label class="field">
-                        <span>Вычислительное устройство</span>
+                        <span><span data-i18n="Вычислительное устройство">Вычислительное устройство</span></span>
                         <select id="settings-device">
-                            <option value="auto">Авто</option>
-                            <option value="cpu">Процессор</option>
-                            <option value="cuda">Видеокарта (NVIDIA)</option>
+                            <option value="auto" data-i18n="Авто">Авто</option>
+                            <option value="cpu" data-i18n="Процессор">Процессор</option>
+                            <option value="cuda" data-i18n="Видеокарта (NVIDIA)">Видеокарта (NVIDIA)</option>
                         </select>
                     </label>
                     <div class="form-row">
                         <label class="field">
-                            <span>Отдельно для GigaAM</span>
+                            <span><span data-i18n="Отдельно для GigaAM">Отдельно для GigaAM</span></span>
                             <select id="settings-device-gigaam">
-                                <option value="">Как общее</option>
-                                <option value="auto">Авто</option>
-                                <option value="cpu">Процессор</option>
-                                <option value="cuda">Видеокарта</option>
+                                <option value="" data-i18n="Как общее">Как общее</option>
+                                <option value="auto" data-i18n="Авто">Авто</option>
+                                <option value="cpu" data-i18n="Процессор">Процессор</option>
+                                <option value="cuda" data-i18n="Видеокарта">Видеокарта</option>
                             </select>
                         </label>
                         <label class="field">
-                            <span>Отдельно для Whisper</span>
+                            <span><span data-i18n="Отдельно для Whisper">Отдельно для Whisper</span></span>
                             <select id="settings-device-whisper">
-                                <option value="">Как общее</option>
-                                <option value="auto">Авто</option>
-                                <option value="cpu">Процессор</option>
-                                <option value="cuda">Видеокарта</option>
+                                <option value="" data-i18n="Как общее">Как общее</option>
+                                <option value="auto" data-i18n="Авто">Авто</option>
+                                <option value="cpu" data-i18n="Процессор">Процессор</option>
+                                <option value="cuda" data-i18n="Видеокарта">Видеокарта</option>
                             </select>
                         </label>
                     </div>
                     <p class="hint">
-                        Движки считают на разных стеках, поэтому устройство у них раздельное.
+                        <span data-i18n="Движки считают на разных стеках, поэтому устройство у них раздельное.
                         В готовой сборке видеокарту умеет только Whisper (нужен драйвер CUDA 12
                         и cuDNN 9); GigaAM сам откатится на процессор. Применяется сразу,
                         перезапуск не нужен — модель загрузится на новом устройстве при
-                        следующей транскрибации.
+                        следующей транскрибации.">Движки считают на разных стеках, поэтому устройство у них раздельное.
+                        В готовой сборке видеокарту умеет только Whisper (нужен драйвер CUDA 12
+                        и cuDNN 9); GigaAM сам откатится на процессор. Применяется сразу,
+                        перезапуск не нужен — модель загрузится на новом устройстве при
+                        следующей транскрибации.</span>
                     </p>
 
-                    <h4 class="settings-subtitle">Говорящие (диаризация)</h4>
+                    <h4 class="settings-subtitle"><span data-i18n="Говорящие (диаризация)">Говорящие (диаризация)</span></h4>
                     <label class="field field--check">
                         <input type="checkbox" id="settings-diarization-enabled">
-                        <span>Разделять запись по говорящим</span>
+                        <span><span data-i18n="Разделять запись по говорящим">Разделять запись по говорящим</span></span>
                     </label>
                     <p class="hint">
-                        Работает с обоими движками. Модели (~34 МБ) скачиваются один раз
-                        с github.com; считается на процессоре и заметно добавляет времени.
+                        <span data-i18n="Работает с обоими движками. Модели (~34 МБ) скачиваются один раз
+                        с github.com; считается на процессоре и заметно добавляет времени.">Работает с обоими движками. Модели (~34 МБ) скачиваются один раз
+                        с github.com; считается на процессоре и заметно добавляет времени.</span>
                     </p>
                     <div class="form-row">
                         <label class="field">
-                            <span>Число говорящих (0 — авто)</span>
+                            <span><span data-i18n="Число говорящих (0 — авто)">Число говорящих (0 — авто)</span></span>
                             <input type="number" id="settings-diarization-speakers" min="0" max="20" step="1">
                         </label>
                         <label class="field">
-                            <span>Порог для авто (меньше — больше людей)</span>
+                            <span><span data-i18n="Порог для авто (меньше — больше людей)">Порог для авто (меньше — больше людей)</span></span>
                             <input type="number" id="settings-diarization-threshold" min="0.1" max="1.5" step="0.05">
                         </label>
                     </div>
                     <label class="field">
-                        <span>Модель голосовых эмбеддингов</span>
+                        <span><span data-i18n="Модель голосовых эмбеддингов">Модель голосовых эмбеддингов</span></span>
                         <select id="settings-diarization-model"></select>
                     </label>
                     <label class="field">
-                        <span>Скорость разметки</span>
+                        <span><span data-i18n="Скорость разметки">Скорость разметки</span></span>
                         <select id="settings-diarization-shift">
-                            <option value="0.3">Быстрее — шаг окна 0.3 (по умолчанию)</option>
-                            <option value="0.1">Точнее — как в pyannote, втрое дольше</option>
+                            <option value="0.3" data-i18n="Быстрее — шаг окна 0.3 (по умолчанию)">Быстрее — шаг окна 0.3 (по умолчанию)</option>
+                            <option value="0.1" data-i18n="Точнее — как в pyannote, втрое дольше">Точнее — как в pyannote, втрое дольше</option>
                         </select>
                     </label>
                     <div class="btn-row" style="margin-top: 10px; align-items: center;">
-                        <button class="btn btn--ghost btn--sm" id="btn-download-diarization">Скачать модели</button>
+                        <button class="btn btn--ghost btn--sm" id="btn-download-diarization"><span data-i18n="Скачать модели">Скачать модели</span></button>
                         <span class="hint" id="diarization-models-state" style="margin: 0;"></span>
                     </div>
                 </div>
 
                 <!-- LLM profiles -->
                 <div class="modal-panel" data-modal-panel="llm">
-                    <p class="hint">Профили обрабатываются по очереди: при ошибке первого пробуется следующий.</p>
+                    <p class="hint"><span data-i18n="Профили обрабатываются по очереди: при ошибке первого пробуется следующий.">Профили обрабатываются по очереди: при ошибке первого пробуется следующий.</span></p>
                     <div id="profiles-list"></div>
-                    <button class="btn btn--ghost btn--sm" id="btn-add-profile">+ Добавить профиль</button>
+                    <button class="btn btn--ghost btn--sm" id="btn-add-profile"><span data-i18n="+ Добавить профиль">+ Добавить профиль</span></button>
 
                     <div class="form-row" style="margin-top: 16px;">
                         <label class="field">
@@ -486,134 +516,181 @@
 
                 <!-- Prompts -->
                 <div class="modal-panel" data-modal-panel="prompts">
-                    <p class="hint">Пустое поле = встроенная инструкция. Транскрипт подставляется автоматически.</p>
+                    <p class="hint"><span data-i18n="Пустое поле = встроенная инструкция. Транскрипт подставляется автоматически.">Пустое поле = встроенная инструкция. Транскрипт подставляется автоматически.</span></p>
                     <div id="prompts-editor"></div>
                 </div>
 
                 <!-- TTS (озвучивание) -->
                 <div class="modal-panel" data-modal-panel="tts">
-                    <p class="hint">Параметры по умолчанию для режима «Озвучка». Их можно переопределить перед запуском.</p>
+                    <p class="hint"><span data-i18n="Параметры по умолчанию для режима «Озвучка». Их можно переопределить перед запуском.">Параметры по умолчанию для режима «Озвучка». Их можно переопределить перед запуском.</span></p>
                     <div class="form-row">
                         <label class="field">
-                            <span>Движок по умолчанию</span>
+                            <span><span data-i18n="Движок по умолчанию">Движок по умолчанию</span></span>
                             <select id="settings-tts-engine">
-                                <option value="silero">Silero — быстро</option>
-                                <option value="piper">Piper — качество</option>
-                            <option value="ukrainian_tts">Ukrainian TTS — українська (офлайн)</option>
+                                <option value="silero" data-i18n="Silero — быстро">Silero — быстро</option>
+                                <option value="piper" data-i18n="Piper — качество">Piper — качество</option>
+                            <option value="ukrainian_tts" data-i18n="Ukrainian TTS — українська (офлайн)">Ukrainian TTS — українська (офлайн)</option>
                             </select>
                         </label>
-                        <label class="field">
-                            <span>Голос Piper</span>
+                        <label class="field" id="settings-tts-piper-speaker-field">
+                            <span><span data-i18n="Голос Piper">Голос Piper</span></span>
                             <select id="settings-tts-piper-speaker">
-                                <option value="ru_RU-ruslan-medium">ruslan (м)</option>
-                                <option value="ru_RU-dmitri-medium">dmitri (м)</option>
-                                <option value="ru_RU-irina-medium">irina (ж)</option>
-                                <option value="ru_RU-denis-medium">denis (м)</option>
+                                <option value="uk_UA-lada-x_low" data-i18n="Лада · українська · x_low">Лада · українська · x_low</option>
+<option value="uk_UA-tetiana-high" data-i18n="Тетяна · українська · high">Тетяна · українська · high</option>
+<option value="uk_UA-mykyta-high" data-i18n="Микита · українська · high">Микита · українська · high</option>
+<option value="uk_UA-oleksa-high" data-i18n="Олекса · українська · high">Олекса · українська · high</option>
+<option value="uk_UA-ukrainian_tts-medium#lada" data-i18n="Лада · українська · medium">Лада · українська · medium</option>
+<option value="uk_UA-ukrainian_tts-medium#mykyta" data-i18n="Микита · українська · medium">Микита · українська · medium</option>
+<option value="uk_UA-ukrainian_tts-medium#tetiana" data-i18n="Тетяна · українська · medium">Тетяна · українська · medium</option>
+<option value="ru_RU-ruslan-medium" data-i18n="ruslan (м)">ruslan (м)</option>
+                                <option value="ru_RU-dmitri-medium" data-i18n="dmitri (м)">dmitri (м)</option>
+                                <option value="ru_RU-irina-medium" data-i18n="irina (ж)">irina (ж)</option>
+                                <option value="ru_RU-denis-medium" data-i18n="denis (м)">denis (м)</option>
+                            </select>
+                        </label>
+                        <label class="field" id="settings-tts-cloud-speaker-field" hidden>
+                            <span data-i18n="Голос">Голос</span>
+                            <select id="settings-tts-cloud-speaker"></select>
+                        </label>
+                        <label class="field" id="settings-tts-ukrainian-speaker-field" hidden>
+                            <span><span data-i18n="Український голос">Український голос</span></span>
+                            <select id="settings-tts-ukrainian-speaker">
+                                <option value="oleksa" data-i18n="Олекса">Олекса</option>
+                                <option value="dmytro" data-i18n="Дмитро">Дмитро</option>
+                                <option value="mykyta" data-i18n="Микита">Микита</option>
+                                <option value="tetiana" data-i18n="Тетяна">Тетяна</option>
+                                <option value="lada" data-i18n="Лада">Лада</option>
                             </select>
                         </label>
                     </div>
+                    <p class="hint" data-i18n="Piper ukrainian_tts-medium потребує PREPARE-UKRAINIAN-TTS.cmd для наголосів. Голоси high та x_low використовують espeak і не потребують окремого середовища Ukrainian TTS.">Piper ukrainian_tts-medium потребує PREPARE-UKRAINIAN-TTS.cmd для наголосів. Голоси high та x_low використовують espeak і не потребують окремого середовища Ukrainian TTS.</p>
                     <div class="form-row">
-                        <label class="field">
-                            <span>Темп Piper (меньше — быстрее)</span>
+                        <label class="field" id="settings-tts-piper-speed-field">
+                            <span><span data-i18n="Темп Piper (меньше — быстрее)">Темп Piper (меньше — быстрее)</span></span>
                             <input type="number" id="settings-tts-piper-speed" min="0.5" max="2.0" step="0.05">
                         </label>
+                        <label class="field" id="settings-tts-ukrainian-controls-field" hidden>
+                            <span><span data-i18n="Швидкість українського мовлення">Швидкість українського мовлення</span></span>
+                            <input type="number" id="settings-tts-ukrainian-speed" min="0.7" max="1.5" step="0.05">
+                        </label>
+                        <label class="field field--check" id="settings-tts-ukrainian-stress-field" hidden><input type="checkbox" id="settings-tts-ukrainian-stress" checked><span data-i18n="Наголоси для UKRAINIAN-TTS">Наголоси для UKRAINIAN-TTS</span></label>
                         <label class="field field--check">
                             <input type="checkbox" id="settings-tts-pause-each">
-                            <span>Паузы между предложениями по умолчанию</span>
+                            <span><span data-i18n="Паузы между предложениями по умолчанию">Паузы между предложениями по умолчанию</span></span>
                         </label>
                     </div>
                     <div class="form-row">
-                        <label class="field">
-                            <span>Голос Silero</span>
+                        <label class="field" id="settings-tts-silero-speaker-field">
+                            <span><span data-i18n="Голос Silero">Голос Silero</span></span>
                             <select id="settings-tts-speaker">
-                                <option value="baya">baya (ж)</option>
-                                <option value="kseniya">kseniya (ж)</option>
-                                <option value="xenia">xenia (ж)</option>
-                                <option value="aidar">aidar (м)</option>
-                                <option value="eugene">eugene (м)</option>
+                                <option value="baya" data-i18n="baya (ж)">baya (ж)</option>
+                                <option value="kseniya" data-i18n="kseniya (ж)">kseniya (ж)</option>
+                                <option value="xenia" data-i18n="xenia (ж)">xenia (ж)</option>
+                                <option value="aidar" data-i18n="aidar (м)">aidar (м)</option>
+                                <option value="eugene" data-i18n="eugene (м)">eugene (м)</option>
                             </select>
                         </label>
-                        <label class="field">
-                            <span>Частота Silero</span>
+                        <label class="field" id="settings-tts-silero-rate-field">
+                            <span><span data-i18n="Частота Silero">Частота Silero</span></span>
                             <select id="settings-tts-rate">
-                                <option value="48000">48 кГц</option>
-                                <option value="24000">24 кГц</option>
-                                <option value="8000">8 кГц</option>
+                                <option value="48000" data-i18n="48 кГц">48 кГц</option>
+                                <option value="24000" data-i18n="24 кГц">24 кГц</option>
+                                <option value="8000" data-i18n="8 кГц">8 кГц</option>
                             </select>
                         </label>
                     </div>
                     <div class="form-row">
                         <label class="field">
-                            <span>Формат</span>
+                            <span><span data-i18n="Формат">Формат</span></span>
                             <select id="settings-tts-format">
                                 <option value="mp3">MP3</option>
-                                <option value="m4b">M4B (аудиокнига)</option>
+                                <option value="m4b" data-i18n="M4B (аудиокнига)">M4B (аудиокнига)</option>
                                 <option value="m4a">M4A</option>
                                 <option value="wav">WAV</option>
                             </select>
                         </label>
                         <label class="field">
-                            <span>Битрейт, бит/с</span>
+                            <span><span data-i18n="Битрейт, бит/с">Битрейт, бит/с</span></span>
                             <input type="number" id="settings-tts-bitrate" min="32000" max="320000" step="16000">
                         </label>
                     </div>
                     <label class="field field--check">
                         <input type="checkbox" id="settings-tts-split">
-                        <span>По умолчанию — файл на главу</span>
+                        <span><span data-i18n="По умолчанию — файл на главу">По умолчанию — файл на главу</span></span>
                     </label>
                     <div class="form-row">
-                        <label class="field field--check">
+                        <label class="field field--check" id="settings-tts-accent-field">
                             <input type="checkbox" id="settings-tts-accent">
-                            <span>Точные ударения (ruaccent) по умолчанию</span>
+                            <span><span data-i18n="Точные ударения (ruaccent) по умолчанию">Точные ударения (ruaccent) по умолчанию</span></span>
                         </label>
-                        <label class="field">
-                            <span>Модель ударений</span>
+                        <label class="field" id="settings-tts-accent-size-field">
+                            <span><span data-i18n="Модель ударений">Модель ударений</span></span>
                             <select id="settings-tts-accent-size">
-                                <option value="tiny">tiny — экономно по памяти</option>
-                                <option value="turbo3.1">turbo3.1 — точнее, тяжелее</option>
+                                <option value="tiny" data-i18n="tiny — экономно по памяти">tiny — экономно по памяти</option>
+                                <option value="turbo3.1" data-i18n="turbo3.1 — точнее, тяжелее">turbo3.1 — точнее, тяжелее</option>
                             </select>
                         </label>
                     </div>
-                    <label class="field field--check">
+                    <label class="field field--check" id="settings-tts-use-llm-field">
                         <input type="checkbox" id="settings-tts-use-llm">
-                        <span>По умолчанию использовать LLM-нормализацию</span>
+                        <span><span data-i18n="По умолчанию использовать LLM-нормализацию">По умолчанию использовать LLM-нормализацию</span></span>
                     </label>
                     <div class="form-row">
                         <label class="field">
-                            <span>Пауза: предложение, мс</span>
+                            <span><span data-i18n="Пауза: предложение, мс">Пауза: предложение, мс</span></span>
                             <input type="number" id="settings-tts-pause-sentence" min="0" max="3000" step="50">
                         </label>
                         <label class="field">
-                            <span>абзац, мс</span>
+                            <span><span data-i18n="абзац, мс">абзац, мс</span></span>
                             <input type="number" id="settings-tts-pause-paragraph" min="0" max="5000" step="50">
                         </label>
                         <label class="field">
-                            <span>глава, мс</span>
+                            <span><span data-i18n="глава, мс">глава, мс</span></span>
                             <input type="number" id="settings-tts-pause-chapter" min="0" max="8000" step="100">
                         </label>
                     </div>
-                    <label class="field">
-                        <span>Промпт LLM-нормализации (пусто = встроенный)</span>
+                    <div class="form-row">
+                        <label class="field">
+                            <span data-i18n="Украинские голоса: запятая, мс">Українські голоси: кома, мс</span>
+                            <input type="number" id="settings-tts-uk-comma" min="0" max="3000" step="1">
+                        </label>
+                        <label class="field">
+                            <span data-i18n="Двоеточие, точка с запятой, тире, мс">Двокрапка, крапка з комою, тире, мс</span>
+                            <input type="number" id="settings-tts-uk-clause" min="0" max="3000" step="1">
+                        </label>
+                        <label class="field">
+                            <span data-i18n="Украинские голоса: конец предложения, мс">Українські голоси: кінець речення, мс</span>
+                            <input type="number" id="settings-tts-uk-sentence" min="0" max="3000" step="1">
+                        </label>
+                    </div>
+                    <label class="field" id="settings-tts-normalize-prompt-field">
+                        <span><span data-i18n="Промпт LLM-нормализации (пусто = встроенный)">Промпт LLM-нормализации (пусто = встроенный)</span></span>
                         <textarea id="settings-tts-normalize-prompt" rows="5"
-                            placeholder="Перепиши текст для озвучивания, не меняя смысл…"></textarea>
+                            placeholder="Перепиши текст для озвучивания, не меняя смысл…" data-i18n-placeholder="Перепиши текст для озвучивания, не меняя смысл…"></textarea>
                     </label>
                 </div>
 
                 <!-- Appearance -->
-                <div class="modal-panel" data-modal-panel="appearance">
+                <div class="modal-panel" data-modal-panel="appearance"><section><h4 data-i18n="О программе и авторах">Про програму та авторів</h4><p data-i18n="Украинское озвучивание: модели, данные и инструменты">Українське озвучення: моделі, дані та інструменти</p><ul>
+<li><a href="https://github.com/robinhad/ukrainian-tts" target="_blank" rel="noopener">Ukrainian TTS — Yurii Paniv</a></li>
+<li><a href="https://github.com/egorsmkv/ukrainian-tts-datasets" target="_blank" rel="noopener">egorsmkv / ukrainian-tts-datasets</a></li>
+<li><a href="https://github.com/dchaplinsky" target="_blank" rel="noopener">Dmytro Chaplynskyi</a></li>
+<li><a href="https://github.com/proger/uk" target="_blank" rel="noopener">proger/uk</a></li>
+<li><a href="https://github.com/lang-uk/ukrainian-word-stress" target="_blank" rel="noopener">lang-uk / ukrainian-word-stress</a></li>
+<li><a href="https://github.com/egorsmkv/ukrainian-accentor" target="_blank" rel="noopener">egorsmkv / ukrainian-accentor</a></li></ul></section>
                     <label class="field">
-                        <span>Тема</span>
+                        <span><span data-i18n="Тема">Тема</span></span>
                         <select id="settings-theme">
-                            <option value="dark">Тёмная</option>
-                            <option value="light">Светлая</option>
+                            <option value="dark" data-i18n="Тёмная">Тёмная</option>
+                            <option value="light" data-i18n="Светлая">Светлая</option>
                         </select>
                     </label>
                 </div>
             </div>
 
             <div class="modal__footer">
-                <button class="btn btn--ghost" data-close>Отмена</button>
-                <button class="btn btn--primary" id="btn-save-settings">Сохранить</button>
+                <button class="btn btn--ghost" data-close><span data-i18n="Отмена">Отмена</span></button>
+                <button class="btn btn--primary" id="btn-save-settings"><span data-i18n="Сохранить">Сохранить</span></button>
             </div>
         </div>
     </div>
@@ -621,14 +698,14 @@
     <template id="profile-template">
         <div class="profile-card">
             <div class="profile-card__head">
-                <input type="text" class="profile-name" placeholder="Название профиля">
-                <button class="btn btn--ghost btn--sm profile-up" title="Вверх">↑</button>
-                <button class="btn btn--ghost btn--sm profile-down" title="Вниз">↓</button>
-                <button class="btn btn--ghost btn--sm profile-remove" title="Удалить">×</button>
+                <input type="text" class="profile-name" placeholder="Название профиля" data-i18n-placeholder="Название профиля">
+                <button class="btn btn--ghost btn--sm profile-up" title="Вверх" data-i18n-title="Вверх">↑</button>
+                <button class="btn btn--ghost btn--sm profile-down" title="Вниз" data-i18n-title="Вниз">↓</button>
+                <button class="btn btn--ghost btn--sm profile-remove" title="Удалить" data-i18n-title="Удалить">×</button>
             </div>
             <div class="form-row">
                 <label class="field">
-                    <span>Провайдер</span>
+                    <span><span data-i18n="Провайдер">Провайдер</span></span>
                     <select class="profile-provider">
                         <option value="openai">OpenAI-compatible</option>
                         <option value="anthropic">Anthropic</option>
@@ -640,11 +717,11 @@
                 <input type="text" class="profile-url" placeholder="https://api.openai.com/v1">
             </label>
             <label class="field">
-                <span>API ключ</span>
+                <span><span data-i18n="API ключ">API ключ</span></span>
                 <input type="password" class="profile-key" placeholder="sk-…">
             </label>
             <label class="field">
-                <span>Модели (по строке, первая = приоритет)</span>
+                <span><span data-i18n="Модели (по строке, первая = приоритет)">Модели (по строке, первая = приоритет)</span></span>
                 <textarea class="profile-models" rows="3" placeholder="gpt-4o&#10;gpt-4o-mini"></textarea>
             </label>
         </div>
@@ -654,17 +731,21 @@
         <div class="prompt-card">
             <h4 class="prompt-card__title"></h4>
             <label class="field">
-                <span>Инструкция</span>
+                <span><span data-i18n="Инструкция">Инструкция</span></span>
                 <textarea class="prompt-user" rows="4"></textarea>
             </label>
         </div>
     </template>
 
+    <script src="/static/i18n-catalog.js"></script>
+    <script src="/static/i18n.js"></script>
     <script src="/static/stream.js"></script>
     <script src="/static/settings.js"></script>
     <script src="/static/app.js"></script>
     <script src="/static/ukrainian-dictionary.js"></script>
+    <script src="/static/stress-editor.js"></script>
     <script src="/static/tts.js"></script>
+    <script src="/static/video-defaults.js"></script>
     <script src="/static/video.js"></script>
 </body>
 </html>

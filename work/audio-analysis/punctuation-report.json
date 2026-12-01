@@ -1,0 +1,32 @@
+[
+  {
+    "phrase": "Перевіряємо паузи,",
+    "minimum_ms": 160,
+    "measured_quiet_ms": 160.0,
+    "inserted_ms": 103.5
+  },
+  {
+    "phrase": "продовжуємо перелік:",
+    "minimum_ms": 240,
+    "measured_quiet_ms": 240.0,
+    "inserted_ms": 214.0
+  },
+  {
+    "phrase": "пальне,",
+    "minimum_ms": 160,
+    "measured_quiet_ms": 160.0,
+    "inserted_ms": 140.0
+  },
+  {
+    "phrase": "маршрут —",
+    "minimum_ms": 240,
+    "measured_quiet_ms": 240.0,
+    "inserted_ms": 197.8
+  },
+  {
+    "phrase": "і результат.",
+    "minimum_ms": 350,
+    "measured_quiet_ms": 350.0,
+    "inserted_ms": 320.1
+  }
+]

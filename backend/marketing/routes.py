@@ -65,6 +65,14 @@ def previews():
     return {"previews": service.previews()}
 
 
+@router.delete("/previews/{identifier}")
+def delete_preview(identifier: str):
+    try:
+        return service.delete_preview(identifier)
+    except (ValueError, FileNotFoundError) as error:
+        raise HTTPException(404, str(error)) from error
+
+
 @router.post("/jobs", status_code=202)
 def create_job(body: VideoRequest):
     try:

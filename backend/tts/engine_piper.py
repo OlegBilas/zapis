@@ -31,6 +31,13 @@ PIPER_RU_VOICES = [
     "ru_RU-irina-medium",
     "ru_RU-denis-medium",
 ]
+PIPER_UK_VOICES = [
+    "uk_UA-lada-x_low", "uk_UA-tetiana-high", "uk_UA-mykyta-high", "uk_UA-oleksa-high",
+    "uk_UA-ukrainian_tts-medium#lada", "uk_UA-ukrainian_tts-medium#mykyta",
+    "uk_UA-ukrainian_tts-medium#tetiana",
+]
+PIPER_SPEAKER_IDS = {"lada": 0, "mykyta": 1, "tetiana": 2}
+PIPER_VOICES = PIPER_RU_VOICES + PIPER_UK_VOICES
 DEFAULT_SPEAKER = "ru_RU-ruslan-medium"
 DEFAULT_SAMPLE_RATE = 22050  # medium-голоса; фактическое значение берём из config
 
@@ -47,6 +54,8 @@ class PiperEngine:
         self._status: str = "idle"
         self._error: str | None = None
         self._lock = threading.Lock()
+        self._synth_lock = threading.RLock()
+        self.last_accented_text = ""
 
     # ---- lifecycle ----
 
@@ -72,12 +81,12 @@ class PiperEngine:
         return {
             "status": self._status,
             "engine": self.name,
-            "speakers": PIPER_RU_VOICES,
+            "speakers": PIPER_VOICES,
             "error": self._error or "",
         }
 
     def list_speakers(self) -> list:
-        return list(PIPER_RU_VOICES)
+        return list(PIPER_VOICES)
 
     # ---- voices ----
 
@@ -90,8 +99,9 @@ class PiperEngine:
 
     def _get_voice(self, speaker: str):
         """Возвращает загруженный PiperVoice, при необходимости скачивая модель."""
-        if speaker not in PIPER_RU_VOICES:
-            speaker = DEFAULT_SPEAKER
+        if speaker not in PIPER_VOICES:
+            raise ValueError("Unknown Piper voice: " + speaker)
+        speaker = speaker.split("#", 1)[0]
         v = self._voices.get(speaker)
         if v is not None:
             return v
@@ -122,7 +132,16 @@ class PiperEngine:
 
     # ---- synthesis ----
 
-    def synth(
+    def synth_with_text(self, *args, **kwargs):
+        with self._synth_lock:
+            audio = self.synth(*args, **kwargs)
+            return audio, self.last_accented_text
+
+    def synth(self, *args, **kwargs):
+        with self._synth_lock:
+            return self._synth(*args, **kwargs)
+
+    def _synth(
         self,
         text: str,
         speaker: str = DEFAULT_SPEAKER,
@@ -138,20 +157,39 @@ class PiperEngine:
             return np.zeros(0, dtype=np.float32)
 
         voice = self._get_voice(speaker)
+        speaker_id = None
+        if "#" in speaker:
+            speaker_id = PIPER_SPEAKER_IDS[speaker.split("#", 1)[1]]
+            from .engine_ukrainian import get_engine as get_ukrainian_engine
+            # This model consumes Ukrainian characters and acute accents, not espeak phonemes.
+            clean = get_ukrainian_engine().accentize(clean)
+        self.last_accented_text = clean
         from piper.config import SynthesisConfig
 
         # normalize_audio=False: громкость выравниваем своей поглавной нормализацией
         # пика (spool.gain), иначе Piper нормирует каждое предложение отдельно и
         # громкость «гуляет» по книге.
-        syn = SynthesisConfig(length_scale=length_scale, normalize_audio=False)
-        parts: list[np.ndarray] = []
-        for chunk in voice.synthesize(clean, syn_config=syn):
-            arr = chunk.audio_int16_array
-            if arr is not None and len(arr):
-                parts.append(arr)
-        if not parts:
-            return np.zeros(0, dtype=np.float32)
-        return (np.concatenate(parts).astype(np.float32) / 32768.0).astype(np.float32)
+        syn = SynthesisConfig(length_scale=length_scale, normalize_audio=False, speaker_id=speaker_id)
+        from .punctuation import synthesize_phrases
+
+        def render_phrase(phrase):
+            parts = []
+            for chunk in voice.synthesize(phrase, syn_config=syn):
+                arr = chunk.audio_int16_array
+                if arr is not None and len(arr):
+                    parts.append(arr)
+            if not parts:
+                raise RuntimeError("Piper returned no phrase audio")
+            return np.concatenate(parts).astype(np.float32) / 32768.0
+
+        pauses = None
+        if speaker.startswith("uk_"):
+            pauses = kwargs.get("punctuation_pauses")
+            if pauses is None:
+                from ..config import get_settings
+                pauses = get_settings().tts.pauses.model_dump()
+        return synthesize_phrases(clean, voice.config.sample_rate, render_phrase, pauses=pauses)
+
 
 
 _engine: PiperEngine | None = None

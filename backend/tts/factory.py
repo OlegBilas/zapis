@@ -32,6 +32,10 @@ def get_engine(name: str = "silero", device: str = "cpu"):
         from . import engine_edge
 
         return engine_edge.get_engine(device=device)
+    if n == "speechma":
+        from . import engine_speechma
+
+        return engine_speechma.get_engine(device=device)
     from . import engine
 
     return engine.get_engine(device=device)
